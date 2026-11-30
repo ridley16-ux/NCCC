@@ -1,0 +1,17 @@
+{
+  "id": "rob-event-horizon",
+  "rob": true,
+  "title": "Event Horizon",
+  "starring": "Sam Neill, Finn Wolfhard, Gaten Matarazzo, Caleb McLaughlin, Noah Schnapp ",
+  "poster": "/assets/img/posters/robs/event-horizon.webp",
+  "coherence": 6,
+  "entertainment": 3,
+  "originality": 1,
+  "podcastDate": "2026-12-01",
+  "podcasted_at": "2026-12-01T08:00:00+00:00",
+  "summary": "With an enormous asteroid set to destroy Earth on Christmas Eve, the world's greatest scientists are running out of ideas. But when a group of schoolchildren realise that Father Christmas might possess the one technology capable of saving humanity, they embark on an extraordinary mission to find him and restore the world's belief in Christmas. Can a forgotten Santa Claus succeed where science and the world's richest billionaire have failed?",
+  "link": "#",
+  "linkType": "podcast",
+  "buzzsproutScriptSrc": "",
+  "owner": "rob"
+}
