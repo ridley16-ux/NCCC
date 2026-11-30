@@ -373,5 +373,14 @@
       "path": "/assets/data/films/robs/unforgiven.json",
       "active": true
     }
+    ,
+     {
+      "path": "/assets/data/films/real/event-horizon.json",
+      "active": true
+    },
+    {
+      "path": "/assets/data/films/robs/event-horizon.json",
+      "active": true
+    }
   ]
 }
