@@ -104,97 +104,87 @@
       "path": "/assets/data/films/robs/nightcrawler.json",
       "active": true
     },
-     {
+    {
       "path": "/assets/data/films/real/three-billboards.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/three-billboards.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/everything-is-illuminated.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/everything-is-illuminated.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/hollow-man.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/hollow-man.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/silence-of-the-lambs.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/silence-of-the-lambs.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/vanilla-sky.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/vanilla-sky.json",
       "active": true
-    }
-     ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/uncle-buck.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/uncle-buck.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/prestige.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/prestige.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/limitless.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/limitless.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/wicker-man.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/wicker-man.json",
       "active": true
-    }
-     ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/tigerland.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/tigerland.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/one-hour-photo.json",
       "active": true
     },
@@ -202,185 +192,169 @@
       "path": "/assets/data/films/robs/one-hour-photo.json",
       "active": true
     },
-     {
+    {
       "path": "/assets/data/films/real/descent.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/descent.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/term2jd.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/term2jd.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/cloverfield.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/cloverfield.json",
       "active": true
-    }
-        ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/pulp.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/pulp.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/lions.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/lions.json",
       "active": true
-    }
-    
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/negotiator.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/negotiator.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/madmax.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/madmax.json",
       "active": true
-    }
-        ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/devad.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/devad.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/fgump.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/fgump.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/shawshank.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/shawshank.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/trainspotting.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/trainspotting.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/yuma.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/yuma.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/gbook.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/gbook.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/bugonia.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/bugonia.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/bicent.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/bicent.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/eternal.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/eternal.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/rain-man.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/rain-man.json",
       "active": true
-    }
-        ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/signs.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/signs.json",
       "active": true
-    }
-       ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/unforgiven.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/unforgiven.json",
       "active": true
-    }
-    ,
-     {
+    },
+    {
       "path": "/assets/data/films/real/event-horizon.json",
       "active": true
     },
     {
       "path": "/assets/data/films/robs/event-horizon.json",
       "active": true
+    },
+    {
+      "path": "/assets/data/films/bhavs/american-psycho.json",
+      "active": false
     }
   ]
 }
