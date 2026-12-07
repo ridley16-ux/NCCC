@@ -354,7 +354,7 @@
     },
     {
       "path": "/assets/data/films/bhavs/american-psycho.json",
-      "active": false
+      "active": true
     }
   ]
 }
