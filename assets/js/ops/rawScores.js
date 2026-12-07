@@ -425,7 +425,7 @@
       byId.set(film.id, {
         title: film.title || film.id,
         podcastDate: film.podcastDate || film.podcasted_at || null,
-        versionLabel: film.rob ? "Rob’s Version" : ""
+        versionLabel: film.owner === "bhav" || /^bhav-/i.test(film.id) ? "Bhav’s Version" : film.owner === "kev" || /^kev-/i.test(film.id) ? "Kev’s Version" : film.rob ? "Rob’s Version" : ""
       });
     });
     return byId;
