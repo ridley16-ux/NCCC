@@ -356,5 +356,15 @@
       "path": "/assets/data/films/bhavs/american-psycho.json",
       "active": true
     }
+    ,
+    {
+      "path": "/assets/data/films/robs/american-psycho.json",
+      "active": true
+    }
+    ,
+    {
+      "path": "/assets/data/films/real/american-psycho.json",
+      "active": true
+    }
   ]
 }
