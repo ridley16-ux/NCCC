@@ -27,23 +27,24 @@
       const titleFromId = id
         .replace(/^rob-/, "")
         .replace(/^kev-/, "")
+        .replace(/^bhav-/, "")
         .replace(/^real-/, "")
         .split("-")
         .filter(Boolean)
         .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
         .join(" ");
       if (titleFromId) {
-        const ownerFromId = /^kev-/i.test(id)
+        const ownerFromId = /^bhav-/i.test(id) ? "bhav" : /^kev-/i.test(id)
           ? "kev"
           : (/^rob-/i.test(id) ? "rob" : "real");
-        const ownerSuffix = ownerFromId === "kev"
+        const ownerSuffix = ownerFromId === "bhav" ? " [Bhav’s Version]" : ownerFromId === "kev"
           ? " [Kev’s Version]"
           : (ownerFromId === "rob" ? " [Rob’s Version]" : "");
         const displayTitle = `${titleFromId}${ownerSuffix}`;
-        document.title = `${displayTitle} – Rob Rewrites the Plot | No Context Cinema Club`;
+        document.title = `${displayTitle} – ${ownerFromId === "bhav" ? "Bhav" : ownerFromId === "kev" ? "Kev" : "Rob"} Rewrites the Plot | No Context Cinema Club`;
         const desc = document.querySelector('meta[name="description"]');
         if (desc) {
-          desc.setAttribute("content", `Rob attempts to rewrite ${displayTitle} without ever seeing the film. Kev reveals the real plot and scores the chaos on No Context Cinema Club.`);
+          desc.setAttribute("content", `${ownerFromId === "bhav" ? "Bhav" : ownerFromId === "kev" ? "Kev" : "Rob"} rewrites ${displayTitle} on No Context Cinema Club.`);
         }
       }
     }
@@ -173,6 +174,7 @@ body {
 
 .badge-icon { font-size: 0.9em; line-height: 1; }
 .rosette.rob { background: #3e5f3e; color: #d8f0d8; }
+.rosette.bhav { background: #70488a; color: #f0e0ff; }
 .rosette.kev { background: #325a8a; color: #d8e8ff; }
 .rosette.real { background: #444; }
 .rosette--kev-pick { background: var(--rosette-kev-pick); }
@@ -735,7 +737,7 @@ function getRobComponentAverage10(film) {
 function findMatchingRealFilm(film, films = []) {
   const rawId = String(film?.id || "").trim().toLowerCase();
   if (!rawId) return null;
-  const baseId = rawId.startsWith("rob-") ? rawId.slice(4) : (rawId.startsWith("kev-") ? rawId.slice(4) : null);
+  const baseId = /^(rob|kev|bhav)-/.test(rawId) ? rawId.replace(/^(rob|kev|bhav)-/, "") : null;
   if (!baseId) return null;
   return films.find((candidate) => String(candidate?.id || "").trim().toLowerCase() === `real-${baseId}`) ?? null;
 }
@@ -1048,14 +1050,14 @@ async function fetchListenerVotesForFilms(films = []) {
 function updateEpisodeMeta(film) {
   const filmTitle = (getFilmDisplayTitle(film) || film?.title || "").trim();
   document.title = filmTitle
-    ? `${filmTitle} – Rob Rewrites the Plot | No Context Cinema Club`
+    ? `${filmTitle} – ${film.owner === "bhav" ? "Bhav" : film.owner === "kev" ? "Kev" : "Rob"} Rewrites the Plot | No Context Cinema Club`
     : "Episode | No Context Cinema Club";
 
   const descriptionEl = document.querySelector('meta[name="description"]');
   if (descriptionEl) {
     const fallback = "Listen to No Context Cinema Club episodes directly on-site.";
     const generated = filmTitle
-      ? `Rob attempts to rewrite ${filmTitle} without ever seeing the film. Kev reveals the real plot and scores the chaos on No Context Cinema Club.`
+      ? `${film.owner === "bhav" ? "Bhav" : film.owner === "kev" ? "Kev" : "Rob"} rewrites ${filmTitle} on No Context Cinema Club.`
       : fallback;
     descriptionEl.setAttribute("content", generated);
   }

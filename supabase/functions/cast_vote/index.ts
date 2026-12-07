@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const FUNCTION_VERSION = "cast_vote_v3_add_kev_2026-03-30";
+const FUNCTION_VERSION = "cast_vote_v4_add_bhav_2026-12-07";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SERVICE_ROLE_KEY = Deno.env.get("SERVICE_ROLE_KEY");
@@ -16,7 +16,7 @@ const corsHeaders = {
   "Vary": "Origin",
 };
 
-const filmIdRegex = /^(rob|kev|real)-[a-z0-9-]+$/i;
+const filmIdRegex = /^(rob|kev|bhav|real)-[a-z0-9-]+$/i;
 
 type VotePayload = {
   film_id: unknown;

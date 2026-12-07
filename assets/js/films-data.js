@@ -1,17 +1,20 @@
 const DEFAULT_MANIFEST_URL = "/assets/data/films/manifest.json";
-const FILM_OWNERS = new Set(["rob", "kev", "real", "rewritten"]);
+const FILM_OWNERS = new Set(["rob", "kev", "bhav", "real", "rewritten"]);
 const REWRITTEN_OWNER = "rewritten";
 const OWNER_VERSION_SUFFIX = {
   rob: "[Rob’s Version]",
-  kev: "[Kev’s Version]"
+  kev: "[Kev’s Version]",
+  bhav: "[Bhav’s Version]"
 };
 const OWNER_TAG = {
   rob: "Rob’s Film",
   kev: "Kev’s Film",
+  bhav: "Bhav’s Film",
   real: "Real Film",
   rewritten: "Rewritten Film"
 };
 const ROB_PLACEHOLDER_POSTER = "/assets/img/posters/robs/blank-rob.webp";
+const BHAV_PLACEHOLDER_POSTER = "/assets/img/posters/bhavs/blank-bhav.svg";
 const KEV_PLACEHOLDER_POSTER = "/assets/img/posters/kevs/blank-kev.svg";
 
 function getPodcastedAtValue(film) {
@@ -93,6 +96,7 @@ export function getFilmOwner(film) {
   const rawId = String(film.id || "").trim().toLowerCase();
   if (rawId.startsWith("rob-")) return "rob";
   if (rawId.startsWith("kev-")) return "kev";
+  if (rawId.startsWith("bhav-")) return "bhav";
   if (rawId.startsWith("real-")) return "real";
   if (film.rob === true) return "rob";
   if (film.rewrite === true || film.rewritten === true) return REWRITTEN_OWNER;
@@ -101,7 +105,7 @@ export function getFilmOwner(film) {
 
 export function getFilmCategory(film) {
   const owner = String(getFilmOwner(film) || "").toLowerCase();
-  if (owner === "rob" || owner === "kev" || owner === REWRITTEN_OWNER) return REWRITTEN_OWNER;
+  if (owner === "rob" || owner === "kev" || owner === "bhav" || owner === REWRITTEN_OWNER) return REWRITTEN_OWNER;
   if (owner === "real") return "real";
   return "real";
 }
@@ -112,6 +116,7 @@ function hasKevVersionSuffix(title) {
 
 function hasOwnerVersionSuffix(title, owner) {
   if (owner === "kev") return hasKevVersionSuffix(title);
+  if (owner === "bhav") return /\[(bhav['’]s version)\]\s*$/i.test(String(title || "").trim());
   if (owner === "rob") return /\[(rob['’]s version)\]\s*$/i.test(String(title || "").trim());
   return false;
 }
@@ -130,6 +135,7 @@ export function getFilmRosetteMeta(film) {
   const owner = String(getFilmOwner(film) || "").toLowerCase();
   if (owner === "rob") return { label: "Rob’s Film", className: "rob" };
   if (owner === "kev") return { label: "Kev’s Film", className: "kev" };
+  if (owner === "bhav") return { label: "Bhav’s Film", className: "bhav" };
   return { label: "Real Film", className: "real" };
 }
 
@@ -148,6 +154,7 @@ export function isEligibleForKevPick(film) {
 export function getPosterForFilm(film) {
   const owner = getFilmOwner(film);
   const poster = String(film?.poster || "").trim();
+  if (owner === "bhav" && (!poster || poster === ROB_PLACEHOLDER_POSTER || poster === KEV_PLACEHOLDER_POSTER)) return BHAV_PLACEHOLDER_POSTER;
   if (owner === "kev") {
     if (!poster || poster === ROB_PLACEHOLDER_POSTER || poster === KEV_PLACEHOLDER_POSTER) {
       return KEV_PLACEHOLDER_POSTER;
@@ -172,7 +179,7 @@ export function normalizeFilmMetadata(film, sourcePath = "") {
   const existingTags = getFilmTags(normalizedFilm)
     .map((tag) => String(tag || "").trim())
     .filter(Boolean)
-    .filter((tag) => !["robs film", "rob's film", "rob’s film", "kevs film", "kev's film", "kev’s film", "real film"].includes(tag.toLowerCase()));
+    .filter((tag) => !["robs film", "rob's film", "rob’s film", "kevs film", "kev's film", "kev’s film", "bhavs film", "bhav's film", "bhav’s film", "real film"].includes(tag.toLowerCase()));
 
   const ownerTag = OWNER_TAG[owner] || OWNER_TAG[normalizedFilm.category];
   normalizedFilm.tags = ownerTag ? [ownerTag, ...existingTags] : existingTags;

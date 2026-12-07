@@ -404,12 +404,14 @@ label {
 }
 
 .film-card.rob-film,
-.film-card.kev-film {
+.film-card.kev-film,
+.film-card.rewritten-film {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 55%), #2a2a2a;
 }
 
 .film-card.fixed-it.rob-film,
-.film-card.fixed-it.kev-film {
+.film-card.fixed-it.kev-film,
+.film-card.fixed-it.rewritten-film {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 55%), #2a2a2a padding-box,
     linear-gradient(135deg, #c9a646, #ffd700, #b8962e) border-box;
@@ -497,6 +499,7 @@ label {
   text-transform: uppercase;
 }
 .flag.rob { background: #3e5f3e; color: #d8f0d8; }
+.flag.bhav { background: #70488a; color: #f0e0ff; }
 .flag.kev { background: #325a8a; color: #d8e8ff; }
 .flag.real { background: #444; color: #fff; }
 
@@ -764,6 +767,7 @@ label {
 .kev-badge .badge-label { color: #ffd7bf; }
 
 .rosette.rob { background: #3e5f3e; color: #d8f0d8; }
+.rosette.bhav { background: #70488a; color: #f0e0ff; }
 .rosette.kev { background: #325a8a; color: #d8e8ff; }
 .rosette.real { background: #444; color: #fff; }
 .rosette--kev-pick { background: var(--rosette-kev-pick); }
@@ -4902,7 +4906,7 @@ function getKevRating10(film, _aggregates = {}) {
 function findMatchingRealFilm(film, films = []) {
   const rawId = String(film?.id || "").trim().toLowerCase();
   if (!rawId) return null;
-  const baseId = rawId.startsWith("rob-") ? rawId.slice(4) : (rawId.startsWith("kev-") ? rawId.slice(4) : null);
+  const baseId = /^(rob|kev|bhav)-/.test(rawId) ? rawId.replace(/^(rob|kev|bhav)-/, "") : null;
   if (!baseId) return null;
   return films.find((candidate) => String(candidate?.id || "").trim().toLowerCase() === `real-${baseId}`) ?? null;
 }
@@ -5342,7 +5346,7 @@ function shouldShowFilmAwards() {
 }
 
 function normalizeFilterValue(rawValue) {
-  if (rawValue === "rob" || rawValue === "kev") return "rewritten";
+  if (rawValue === "rob" || rawValue === "kev" || rawValue === "bhav") return "rewritten";
   if (VALID_UI_FILTERS.has(rawValue)) return rawValue;
   return "rewritten";
 }
@@ -5523,6 +5527,9 @@ function buildRewrittenFilmIndexes(films) {
     }
     if (typeof film.id === "string" && film.id.startsWith("kev-")) {
       rewrittenBySlug.set(film.id.slice(4), film);
+    }
+    if (typeof film.id === "string" && film.id.startsWith("bhav-") && !rewrittenBySlug.has(film.id.slice(5))) {
+      rewrittenBySlug.set(film.id.slice(5), film);
     }
   });
   return { rewrittenBySlug };
@@ -5879,6 +5886,7 @@ function normalizeTranscriptSlug(rawId) {
   if (!rawId) return null;
   if (rawId.startsWith("rob-")) return rawId.slice(4);
   if (rawId.startsWith("kev-")) return rawId.slice(4);
+  if (rawId.startsWith("bhav-")) return rawId.slice(5);
   if (rawId.startsWith("real-")) return rawId.slice(5);
   return rawId;
 }

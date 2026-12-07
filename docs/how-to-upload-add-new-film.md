@@ -4,12 +4,13 @@
 
 When you add a new episode/film pair, you normally touch **four places**:
 
-1. **Rewritten film JSON**: `assets/data/films/robs/<slug>.json` **or** `assets/data/films/kevs/<slug>.json`
+1. **Rewritten film JSON**: `assets/data/films/robs/<slug>.json` **or** `assets/data/films/kevs/<slug>.json` **or** `assets/data/films/bhavs/<slug>.json`
 2. **Real film JSON**: `assets/data/films/real/<slug>.json`
 3. **Manifest index**: `assets/data/films/manifest.json` (add both JSON paths)
 4. **Poster asset(s)**:
    - Rob posters are local files in: `assets/img/posters/robs/`
    - Kev posters are local files in: `assets/img/posters/kevs/`
+   - Bhav posters are local files in: `assets/img/posters/bhavs/`
    - Real film posters are currently mostly remote URLs (Flixster/RT links in JSON), not local files
 
 How the page works today:
@@ -315,3 +316,7 @@ Open `index.html` (or local site root) and verify:
    - Sorting (rating + listener)
    - Poster loads
 8. Do **not** manually hack listener score/vote live data in JSON; Supabase controls that.
+
+## Bhav voting setup
+
+Deploy the updated `supabase/functions/cast_vote/index.ts` before enabling voting for Bhav. Register each `bhav-<slug>` as a distinct active `film_catalog` row with its actual `kev_percent` score (legacy column name). Check any database ID constraints and aggregate views for hard-coded writer prefixes. Do not rename existing film IDs. No sample film should be activated before its real episode is ready.
