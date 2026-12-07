@@ -4779,7 +4779,7 @@ function updateSentinelVisibility() {
 }
 
 function updatePodcastEpisodeSchema() {
-  const activeFilms = allFilms.filter(film => film.active);
+  const activeFilms = allFilms.filter(film => film.active && !film.placeholder);
   const episodes = activeFilms
     .map(film => buildPodcastEpisodeSchemaFromFilm(film, { baseUrl: BASE_URL }))
     .filter(Boolean);
@@ -5436,7 +5436,7 @@ function renderFilmAwards() {
     return;
   }
 
-  const robFilms = allFilms.filter((film) => film.active && isRewrittenFilm(film));
+  const robFilms = allFilms.filter((film) => film.active && !film.placeholder && isRewrittenFilm(film));
   const awardsContext = { audienceScores, allFilms };
   const visibleAwards = getVisibleAwards(robFilms, awardsContext);
   const awardRows = visibleAwards.map((award) => {
@@ -6035,9 +6035,12 @@ async function render(options = {}) {
     films = getFilteredFilms();
   }
 
-  const allResults = sortFilms(films);
+  const rankedFilms = films.filter(film => !film.placeholder);
+  const placeholders = films.filter(film => film.placeholder);
+  const podcastOrder = currentSort === "podcast-desc" || currentSort === "podcast-asc";
+  const allResults = podcastOrder ? sortFilms(films) : [...sortFilms(rankedFilms), ...placeholders];
 
-  const robFilmsAll = allFilms.filter((film) => film.active && isRewrittenFilm(film));
+  const robFilmsAll = allFilms.filter((film) => film.active && !film.placeholder && isRewrittenFilm(film));
   const awardsContext = { audienceScores, allFilms };
   const visibleAwards = getVisibleAwards(robFilmsAll, awardsContext);
   const awardWinnersByKey = Object.fromEntries(
@@ -6049,7 +6052,7 @@ async function render(options = {}) {
 
   currentTotal = allResults.length;
   const visibleFilms = allResults.slice(0, visibleCount);
-  const totalFilms = allResults.length;
+  const totalFilms = rankedFilms.length;
   const renderOffset = 0;
   const isPodcastSort = currentSort === "podcast-desc" || currentSort === "podcast-asc";
   const isDescendingRank = currentSort === "rating-desc" || currentSort === "listener-desc";
@@ -6104,6 +6107,11 @@ async function render(options = {}) {
     card.id = `film-${film.id}`;
 
     const displayTitle = getFilmDisplayTitle(film) || film.title || "";
+    if (film.placeholder) {
+      card.innerHTML = `<div class="hero-rank">Coming soon</div><div class="rosette-stack"><span class="rosette ${rosetteMeta.className}">${escapeHtml(rosetteMeta.label)}</span></div><div class="hero-layout"><div class="film-poster-wrapper"><div class="poster-wrap"><img class="poster" src="${escapeHtml(getPosterForFilm(film))}" alt="Placeholder poster"></div></div><div class="film-details rob-details"><h2 class="detail-title">${escapeHtml(displayTitle)}</h2><p class="meta-line">Scheduled: ${escapeHtml(formatPodcastDateDisplay(film.podcastDate))} at 08:00 UK time</p><p class="synopsis">${escapeHtml(film.summary || "Coming soon")}</p><p class="meta-line">Scores, voting and episode link coming soon.</p></div></div>`;
+      container.appendChild(card);
+      return;
+    }
     const rosettes = [
       {
         className: rosetteMeta.className,
@@ -6415,7 +6423,7 @@ async function loadFilms() {
     const films = await loadFilmsData({ includeFuture: includeFutureFilms });
     films.forEach((film, index) => {
       const filmCategory = getFilmCategory(film);
-      if (isRewrittenFilm(film)) calcRobScore(film);
+      if (isRewrittenFilm(film) && !film.placeholder) calcRobScore(film);
       if (filmCategory === "real" && film.rottenTomatoesScore === undefined && Number.isFinite(Number(film.score))) {
         film.rottenTomatoesScore = Number(film.score);
       }
