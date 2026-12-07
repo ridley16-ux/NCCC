@@ -107,9 +107,11 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { error: metaError } = await supabase
-      .from("film_meta")
-      .upsert({ film_id, kev_percent: catalogRow.kev_percent }, { onConflict: "film_id" });
+ 
+    const { error: metaError } = await supabase.rpc("ensure_film_meta_baseline_safe", {
+      p_film_id: film_id,
+      p_kev_percent: catalogRow.kev_percent,
+    });
 
     if (metaError) {
       console.error("metaError", metaError);
