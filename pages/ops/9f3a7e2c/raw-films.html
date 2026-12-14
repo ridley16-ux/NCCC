@@ -662,6 +662,8 @@ label {
 .kev-badge .badge-label { color: #ffd7bf; }
 
 .rosette.rob { background: #3e5f3e; color: #d8f0d8; }
+.rosette.kev { background: #325a8a; color: #d8e8ff; }
+.rosette.bhav { background: #70488a; color: #f0e0ff; }
 .rosette.real { background: #444; color: #fff; }
 .rosette--kev-pick { background: var(--rosette-kev-pick); }
 .rosette--listener-pick { background: var(--rosette-listener-pick); }
@@ -3831,7 +3833,7 @@ body.modal-open {
 <script>window.NCCC_OPS = { includeFuture: true };</script>
 <script type="module">
 import { buildPodcastEpisodeSchemaFromFilm, injectJsonLd } from "/assets/js/seo.js";
-import { loadFilmsData } from "/assets/js/films-data.js";
+import { loadFilmsData, isRewrittenFilm, getFilmRosetteMeta, getFilmDisplayTitle, getScoreLabelForFilm, getPosterForFilm } from "/assets/js/films-data.js?v=20261214-writers2";
 
 const BASE_URL = "https://nocontextcinemaclub.com/";
 let allFilms = [];
@@ -4190,7 +4192,7 @@ function calcRobScore(film) {
   film.totalScore = total;
   film.score = (total / 30) * 100;
   film.kevScore = film.kevScore ?? film.score;
-  film.scoreLabel = "🎙️ Kev’s Score";
+  film.scoreLabel = `🎙️ ${getScoreLabelForFilm(film)}`;
 }
 
 function escapeHtml(value) {
@@ -4763,7 +4765,7 @@ function findMatchingRealFilm(film, films = []) {
   if (!film?.title) return null;
   const targetTitle = normalizeFilmTitle(film.title);
   return films.find((candidate) => (
-    !candidate.rob && normalizeFilmTitle(candidate.title) === targetTitle
+    !isRewrittenFilm(candidate) && normalizeFilmTitle(candidate.title) === targetTitle
   )) ?? null;
 }
 
@@ -4776,7 +4778,7 @@ function getRottenTomatoesScore10FromFilm(film) {
   const directNormalized = normaliseScoreToPercent(directValue);
   if (directNormalized !== null) return directNormalized / 10;
   const scoreLabel = String(film.scoreLabel || "");
-  if (!film.rob && scoreLabel.toLowerCase().includes("rotten")) {
+  if (!isRewrittenFilm(film) && scoreLabel.toLowerCase().includes("rotten")) {
     const normalized = normaliseScoreToPercent(film.score);
     return normalized !== null ? normalized / 10 : null;
   }
@@ -4888,7 +4890,7 @@ function compareDivisiveCandidates(a, b) {
 
 function computeInsightRosettes(films) {
   const candidates = films
-    .filter((film) => film.rob)
+    .filter((film) => isRewrittenFilm(film))
     .map((film) => {
       const insight = getInsightEligibleData(film);
       return {
@@ -5263,7 +5265,7 @@ function renderFilmAwards() {
     return;
   }
 
-  const robFilms = allFilms.filter((film) => film.active && film.rob);
+  const robFilms = allFilms.filter((film) => film.active && isRewrittenFilm(film));
   const awardsContext = { audienceScores, allFilms };
   const visibleAwards = getVisibleAwards(robFilms, awardsContext);
   const awardRows = visibleAwards.map((award) => {
@@ -5323,8 +5325,8 @@ function renderFilmAwards() {
 
 function getFilteredFilms() {
   let films = allFilms.filter(f => f.active);
-  if (currentFilter === "rob") films = films.filter(f => f.rob);
-  if (currentFilter === "real") films = films.filter(f => !f.rob);
+  if (currentFilter === "rob") films = films.filter(f => isRewrittenFilm(f));
+  if (currentFilter === "real") films = films.filter(f => !isRewrittenFilm(f));
   if (filmSearchQuery) {
     const normalizedQuery = filmSearchQuery.toLowerCase();
     films = films.filter((film) => {
@@ -5339,9 +5341,13 @@ function getFilteredFilms() {
 function buildRobFilmIndexes(films) {
   const robBySlug = new Map();
   const robByTitle = new Map();
-  films.filter((film) => film.rob).forEach((film) => {
+  films.filter((film) => isRewrittenFilm(film)).forEach((film) => {
     if (typeof film.id === "string" && film.id.startsWith("rob-")) {
       robBySlug.set(film.id.slice(4), film);
+    } else if (typeof film.id === "string" && film.id.startsWith("kev-")) {
+      if (!robBySlug.has(film.id.slice(4))) robBySlug.set(film.id.slice(4), film);
+    } else if (typeof film.id === "string" && film.id.startsWith("bhav-")) {
+      if (!robBySlug.has(film.id.slice(5))) robBySlug.set(film.id.slice(5), film);
     }
     const normalizedTitle = normalizeFilmTitleForMatch(film.title);
     if (!normalizedTitle) return;
@@ -5374,7 +5380,7 @@ function assignPodcastedDates(films) {
   const ambiguousMatches = [];
 
   films.forEach((film) => {
-    if (film.rob) {
+    if (isRewrittenFilm(film)) {
       film.podcasted_at = film.podcasted_at ?? film.podcastDate ?? film.podcastedAt ?? null;
       return;
     }
@@ -5494,7 +5500,7 @@ function syncFilterControls() {
 }
 
 async function refreshListenerScores(films) {
-  const robIds = films.filter(f => f.rob).map(f => f.id);
+  const robIds = films.filter(f => isRewrittenFilm(f)).map(f => f.id);
   if (!supabaseClient || robIds.length === 0) return;
   const fetchKey = [...robIds].sort().join("|");
   if (fetchKey === lastScoreFetchKey) return;
@@ -5548,7 +5554,7 @@ async function fetchAudienceScores() {
 
 async function fetchListenerVotes(films = []) {
   if (!supabaseClient) return {};
-  const robIds = films.filter((film) => film.rob).map((film) => film.id);
+  const robIds = films.filter((film) => isRewrittenFilm(film)).map((film) => film.id);
   if (!robIds.length) return {};
   const votesByFilmId = {};
   const pageSize = 1000;
@@ -5775,7 +5781,7 @@ function updateTranscriptSlots(slug, { exists }) {
     if (slot.querySelector(".transcript-link")) return;
     const filmId = slot.closest(".film-card")?.dataset?.filmId;
     const film = filmId ? allFilms.find((entry) => entry.id === filmId) : null;
-    if (!film || !film.rob) {
+    if (!film || !isRewrittenFilm(film)) {
       slot.innerHTML = "";
       return;
     }
@@ -5789,7 +5795,7 @@ function updateTranscriptSlots(slug, { exists }) {
 }
 
 function ensureTranscriptAvailability(film, card) {
-  if (!film?.rob) {
+  if (!isRewrittenFilm(film)) {
     const slot = card?.querySelector("[data-transcript-slot]");
     if (slot) {
       slot.innerHTML = "";
@@ -5859,7 +5865,7 @@ async function render(options = {}) {
 
   const allResults = sortFilms(films);
 
-  const robFilmsAll = allFilms.filter(f => f.active && f.rob);
+  const robFilmsAll = allFilms.filter(f => f.active && isRewrittenFilm(f));
   const awardsContext = { audienceScores, allFilms };
   const visibleAwards = getVisibleAwards(robFilmsAll, awardsContext);
   const awardWinnersByKey = Object.fromEntries(
@@ -5916,19 +5922,19 @@ async function render(options = {}) {
     const audienceScoreDisplay = formatPercentLabel(audienceRaw);
     const storedRating = localRatings[film.id] ?? null;
     const card = document.createElement("div");
-    card.className = `film-card ${film.rob ? "rob-film" : ""}`;
+    card.className = `film-card ${isRewrittenFilm(film) ? "rob-film" : ""}`;
     card.dataset.filmId = film.id;
     card.id = `film-${film.id}`;
 
     const rosettes = [
       {
-        className: film.rob ? "rob" : "real",
-        label: film.rob ? "Rob’s Film" : "Real Film",
+        className: getFilmRosetteMeta(film).className,
+        label: getFilmRosetteMeta(film).label,
         icon: ""
       }
     ];
 
-    if (film.rob) {
+    if (isRewrittenFilm(film)) {
       visibleAwards.forEach((award) => {
         if (!awardWinnersByKey[award.key]?.has(film.id)) return;
         rosettes.push({
@@ -5968,17 +5974,16 @@ async function render(options = {}) {
       <div class="hero-layout">
         <div class="film-poster-wrapper">
           <div class="poster-wrap">
-            <img src="${film.poster}" class="poster" />
+            <img src="${escapeHtml(getPosterForFilm(film))}" class="poster" />
           </div>
         </div>
 
-      ${film.rob ? `
+      ${isRewrittenFilm(film) ? `
         <div class="film-details rob-details">
           <div class="detail-row">
             <div>
               <h2 class="detail-title">
-                ${film.title}<br>
-                <span class="variant">[Rob’s Version]</span>
+                ${escapeHtml(getFilmDisplayTitle(film))}
               </h2>
               <p class="meta-line">
                 Starring: ${film.starring}
@@ -5989,7 +5994,7 @@ async function render(options = {}) {
             <div class="score-row" data-score-row data-kev-score="${film.score}" data-audience-score="${audienceRaw ?? ""}">
               <div class="score-card score-card--stat" data-score-card="kev">
                 <div class="score-stat" data-score-half="kev">
-                  <div class="score-label">Kev’s Score</div>
+                  <div class="score-label">${getScoreLabelForFilm(film)}</div>
                   <div class="score-value" data-score-value>${kevScoreDisplay}</div>
                 </div>
               </div>
@@ -6216,17 +6221,11 @@ async function loadFilms() {
   try {
     const films = await loadFilmsData({ includeFuture: includeFutureFilms });
     films.forEach((film, index) => {
-      if (film.robFilm && film.rob === undefined) {
-        film.rob = film.robFilm;
-      }
-      if (film.realFilm && film.rob === undefined) {
-        film.rob = !film.realFilm;
-      }
-      if (film.rob) calcRobScore(film);
-      if (!film.rob && film.rottenTomatoesScore === undefined && Number.isFinite(Number(film.score))) {
+      if (isRewrittenFilm(film)) calcRobScore(film);
+      if (!isRewrittenFilm(film) && film.rottenTomatoesScore === undefined && Number.isFinite(Number(film.score))) {
         film.rottenTomatoesScore = Number(film.score);
       }
-      if (film.rob && film.kevScore === undefined && Number.isFinite(Number(film.score))) {
+      if (isRewrittenFilm(film) && film.kevScore === undefined && Number.isFinite(Number(film.score))) {
         film.kevScore = Number(film.score);
       }
       film.originalIndex = index;
