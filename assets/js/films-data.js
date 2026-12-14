@@ -81,6 +81,10 @@ function getFilmTags(film) {
 
 export function getFilmOwner(film) {
   if (!film) return "real";
+  // Writer directories are authoritative for guest rewrites, including legacy IDs.
+  const sourcePath = String(film.sourcePath || "").toLowerCase();
+  if (sourcePath.includes("/films/bhavs/")) return "bhav";
+  if (sourcePath.includes("/films/kevs/")) return "kev";
   const explicitOwner = normalizeOwner(
     film.owner
     ?? film.filmOwner
@@ -193,7 +197,7 @@ export function normalizeFilmMetadata(film, sourcePath = "") {
 }
 
 export async function loadFilmsData({ manifestUrl = DEFAULT_MANIFEST_URL, includeFuture = false } = {}) {
-  const manifestRes = await fetch(manifestUrl);
+  const manifestRes = await fetch(manifestUrl, { cache: "no-store" });
   if (!manifestRes.ok) {
     throw new Error("Failed to load films manifest");
   }
@@ -203,7 +207,7 @@ export async function loadFilmsData({ manifestUrl = DEFAULT_MANIFEST_URL, includ
   const films = [];
   for (const entry of entries) {
     if (!entry?.path) continue;
-    const res = await fetch(entry.path);
+    const res = await fetch(entry.path, { cache: "no-store" });
     if (!res.ok) {
       continue;
     }
