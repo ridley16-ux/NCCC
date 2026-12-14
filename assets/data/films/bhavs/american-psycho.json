@@ -1,14 +1,18 @@
 {
   "id": "bhav-american-psycho",
-  "owner": "bhav",
+  "rob": false,
   "title": "American Psycho",
-  "starring": "TBC",
-  "poster": "/assets/img/posters/bhavs/blank-bhav.svg",
+  "starring": "Christian Bale",
+  "poster": "/assets/img/posters/bhavs/american-psycho.webp",
+  "coherence": 5,
+  "entertainment": 7,
+  "originality": 6,
   "podcastDate": "2026-12-15",
-  "podcasted_at": "2026-12-15T08:00:00+00:00",
-  "summary": "Coming soon: Bhav makes his No Context Cinema Club writing debut with his own rewrite of American Psycho.",
-  "link": "#",
+  "podcasted_at": "2026-12-15T07:00:00+00:00",
+  "summary": "After losing his spot on the wrestling roster, Craig gets a second shot at stardom in Japan under his old masked persona, the American Psycho. A staged rivalry with local star Jinzu gives him the comeback he wanted, until Craig starts to forget where the performance ends.",
+  "link": "https://www.buzzsprout.com/2591128/episodes/20272680-american-psycho-reimagined-part-2-shoving-cats-in-left-right-and-centre-ep-45",
   "linkType": "podcast",
-  "buzzsproutEmbedUrl": "",
-  "placeholder": true
+  "buzzsproutScriptSrc": "",
+  "owner": "bhav",
+  "placeholder": false
 }
