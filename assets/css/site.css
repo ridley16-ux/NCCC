@@ -1,4 +1,3 @@
-@import url("/assets/css/design-system.css?v=20261215-editorial");
 :root {
   --header-max-width: 720px;
   --nav-gap-desktop: 12px;
@@ -358,3 +357,6 @@ body {
     line-height: 1.75;
   }
 }
+
+/* Keep original header dimensions and navigation. */
+.sticky-menu {box-shadow:0 2px 8px rgba(0,0,0,.24)}
