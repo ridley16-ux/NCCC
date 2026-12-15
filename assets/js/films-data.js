@@ -196,29 +196,76 @@ export function normalizeFilmMetadata(film, sourcePath = "") {
   return normalizedFilm;
 }
 
-export async function loadFilmsData({ manifestUrl = DEFAULT_MANIFEST_URL, includeFuture = false } = {}) {
-  const manifestRes = await fetch(manifestUrl, { cache: "no-store" });
-  if (!manifestRes.ok) {
-    throw new Error("Failed to load films manifest");
-  }
-  const manifest = await manifestRes.json();
-  const entries = Array.isArray(manifest.films) ? manifest.films : [];
+// A Pages build automatically regenerates this file from the individual JSONs.
+const CATALOGUE_URL = "/assets/data/films/catalogue.json";
+const catalogueRequests = new Map();
+const parseJSON = (text) => JSON.parse(text.replace(/^\uFEFF/, ""));
 
-  const films = [];
-  for (const entry of entries) {
-    if (!entry?.path) continue;
-    const res = await fetch(entry.path, { cache: "no-store" });
-    if (!res.ok) {
-      continue;
+async function fetchJSON(url) {
+  const res = await fetch(url, { cache: "no-cache" });
+  if (!res.ok) throw new Error("Could not load " + url);
+  return parseJSON(await res.text());
+}
+
+async function fetchRawFilms(manifestUrl) {
+  let manifest, records = {}, transcriptPaths = null;
+  if (manifestUrl === DEFAULT_MANIFEST_URL) {
+    try {
+      const catalogue = await fetchJSON(CATALOGUE_URL);
+      if (catalogue.version !== 1 || typeof catalogue.manifest !== "string" ||
+          !catalogue.records || !Array.isArray(catalogue.transcripts)) throw new Error("Invalid catalogue");
+      manifest = parseJSON(catalogue.manifest);
+      if (!Array.isArray(manifest.films)) throw new Error("Invalid manifest");
+      records = catalogue.records;
+      transcriptPaths = new Set(catalogue.transcripts);
+    } catch (error) {
+      // Local development or a failed build can still load the original JSONs.
+      console.warn("Using individual film files", error);
+      manifest = null;
     }
-    const rawFilm = await res.json();
-    const film = normalizeFilmMetadata(rawFilm, entry.path);
+  }
+  if (!manifest) manifest = await fetchJSON(manifestUrl);
+  const entries = Array.isArray(manifest.films) ? manifest.films.filter(entry => entry?.path) : [];
+  const result = [];
+  // Bound parallelism in fallback mode rather than waiting for 91 sequential requests.
+  for (let offset = 0; offset < entries.length; offset += 12) {
+    const batch = await Promise.all(entries.slice(offset, offset + 12).map(async entry => {
+      try {
+        let rawFilm;
+        if (typeof records[entry.path] === "string") {
+          try { rawFilm = parseJSON(records[entry.path]); } catch { /* fetch original below */ }
+        }
+        if (!rawFilm) rawFilm = await fetchJSON(entry.path);
+        return { entry, rawFilm };
+      } catch (error) {
+        console.warn("Skipping unavailable film", entry.path, error);
+        return null;
+      }
+    }));
+    result.push(...batch.filter(Boolean));
+  }
+  return { result, transcriptPaths };
+}
+
+export async function loadFilmsData({ manifestUrl = DEFAULT_MANIFEST_URL, includeFuture = false } = {}) {
+  if (!catalogueRequests.has(manifestUrl)) {
+    const request = fetchRawFilms(manifestUrl).catch(error => {
+      catalogueRequests.delete(manifestUrl);
+      throw error;
+    });
+    catalogueRequests.set(manifestUrl, request);
+  }
+  const { result, transcriptPaths } = await catalogueRequests.get(manifestUrl);
+  return result.map(({ entry, rawFilm }) => {
+    const film = normalizeFilmMetadata(JSON.parse(JSON.stringify(rawFilm)), entry.path);
     film.podcasted_at = getPodcastedAtValue(film);
     film.active = Boolean(entry.active) && isFilmLive(film.podcasted_at, { includeFuture });
-    films.push(film);
-  }
-
-  return films;
+    if (transcriptPaths) {
+      const slug = String(film.transcriptId || film.transcript_id || film.id || "").replace(/^(rob|kev|bhav|real)-/, "");
+      film.hasTranscript = transcriptPaths.has("/assets/data/transcripts/" + slug + ".txt");
+    }
+    return film;
+  });
 }
 
 export async function getRobsFilmsCount(options) {
