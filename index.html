@@ -5426,8 +5426,8 @@ function initAmericanPsychoShowdown() {
   if (!dialog || typeof dialog.showModal !== "function") return;
   const status = document.getElementById("showdown-status");
   const options = [...dialog.querySelectorAll(".showdown-choice")];
-  const voteKey = "nccc_showdown_american_psycho_vote";
-  const seenKey = "nccc_showdown_american_psycho_seen";
+  const voteKey = "nccc_showdown_american_psycho_vote_reset1";
+  const seenKey = "nccc_showdown_american_psycho_seen_reset1";
   const getStored = (storage, key) => { try { return window[storage].getItem(key); } catch { return null; } };
   const setStored = (storage, key, value) => { try { window[storage].setItem(key,value); } catch {} };
   let choice = getStored("localStorage",voteKey);
