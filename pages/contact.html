@@ -270,7 +270,7 @@ label {
 }
 </style>
 <link rel="stylesheet" href="/assets/css/design-system.css?v=20261215-approved">
-<link rel="stylesheet" href="/assets/css/inner-pages.css?v=20261215-copy-icon">
+<link rel="stylesheet" href="/assets/css/inner-pages.css?v=20261215-copy-label">
 </head>
 
 <body>
@@ -324,12 +324,8 @@ label {
         <p class="contact-copy">Got a <span class="bullet-highlight">film</span> we have to cover?<br />Think we&rsquo;ve missed a <span class="bullet-highlight">cult classic</span>?<br />Want to challenge a <span class="bullet-highlight">score</span>?</p>
         <div class="contact-email-row">
           <a class="contact-email" href="mailto:kev@nocontextcinemaclub.com">kev@nocontextcinemaclub.com</a>
-          <button class="copy-btn" type="button" aria-label="Copy Kev email" title="Copy email address">
-            <svg class="copy-ico" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
-            </svg>
-          </button>
-          <span class="copy-toast" role="status" aria-live="polite">Copied ✓</span>
+          <button class="copy-btn" type="button" aria-label="Copy Kev email" title="Copy email address"><span class="copy-label">Copy email</span></button>
+          <span class="copy-toast" role="status" aria-live="polite"></span>
         </div>
       </div>
     </div>
@@ -349,12 +345,8 @@ label {
         <p class="contact-copy">Got an idea for a <span class="bullet-highlight">quiz</span>?<br />Commissioning a <span class="bullet-highlight">feature</span>?<br />Buying the <span class="bullet-highlight">rights</span> to one of our completely fabricated masterpieces?</p>
         <div class="contact-email-row">
           <a class="contact-email" href="mailto:rob@nocontextcinemaclub.com">rob@nocontextcinemaclub.com</a>
-          <button class="copy-btn" type="button" aria-label="Copy Rob email" title="Copy email address">
-            <svg class="copy-ico" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
-            </svg>
-          </button>
-          <span class="copy-toast" role="status" aria-live="polite">Copied ✓</span>
+          <button class="copy-btn" type="button" aria-label="Copy Rob email" title="Copy email address"><span class="copy-label">Copy email</span></button>
+          <span class="copy-toast" role="status" aria-live="polite"></span>
         </div>
       </div>
     </div>
@@ -365,12 +357,8 @@ label {
         <p class="contact-copy">Not sure who to <span class="bullet-highlight">contact</span>?<br />Got some <span class="bullet-highlight">feedback</span>?<br />Have an episode <span class="bullet-highlight">question</span>?</p>
         <div class="contact-email-row">
           <a class="contact-email" href="mailto:show@nocontextcinemaclub.com">show@nocontextcinemaclub.com</a>
-          <button class="copy-btn" type="button" aria-label="Copy Show email" title="Copy email address">
-            <svg class="copy-ico" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
-            </svg>
-          </button>
-          <span class="copy-toast" role="status" aria-live="polite">Copied ✓</span>
+          <button class="copy-btn" type="button" aria-label="Copy Show email" title="Copy email address"><span class="copy-label">Copy email</span></button>
+          <span class="copy-toast" role="status" aria-live="polite"></span>
         </div>
       </div>
     </div>
@@ -453,11 +441,19 @@ label {
     }
   };
 
-  const setCopiedState = (tile) => {
-    tile.classList.add("copied");
-    window.setTimeout(() => {
+  const copyFeedbackTimers = new WeakMap();
+  const setCopyFeedback = (tile, copied) => {
+    const label = tile.querySelector(".copy-label");
+    const status = tile.querySelector(".copy-toast");
+    window.clearTimeout(copyFeedbackTimers.get(tile));
+    tile.classList.toggle("copied", copied);
+    label.textContent = copied ? "Copied!" : "Try again";
+    status.textContent = copied ? "Email address copied." : "Could not copy. You can select the email address manually.";
+    copyFeedbackTimers.set(tile, window.setTimeout(() => {
       tile.classList.remove("copied");
-    }, 1200);
+      label.textContent = "Copy email";
+      status.textContent = "";
+    }, 3000));
   };
 
   const copyEmailFromTile = async (tile) => {
@@ -480,9 +476,7 @@ label {
     if (!copied) {
       copied = fallbackCopy(email);
     }
-    if (copied) {
-      setCopiedState(tile);
-    }
+    setCopyFeedback(tile, copied);
   };
 
   copyButtons.forEach((button) => {
