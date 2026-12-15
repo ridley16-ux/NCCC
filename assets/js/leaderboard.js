@@ -2450,27 +2450,17 @@ function toggleFilmSearch() {
 }
 
 // Dedicated awards presentation only. Award definitions and winner selectors are unchanged.
-function awardPosterLink(film, award, context) {
+function awardPosterLink(film) {
   const title = getFilmDisplayTitle(film) || film.title || "Untitled";
   const poster = getPosterForFilm(film);
-  let result = "";
-  if (award.key === "box-office-hit") {
-    const count = getListenerCount(film, context);
-    result = count + (count === 1 ? " listener vote" : " listener votes");
-  } else if (award.key === "box-office-bomb" || award.key === "critically-panned") {
-    const isAudience = award.key === "box-office-bomb";
-    const rating = isAudience ? getListenerAverage10(film, context) : getKevRating10(film, context);
-    if (Number.isFinite(rating)) result = (isAudience ? "Listener rating: " : "Host score: ") + Math.round(rating * 10) + "%";
-  }
   return '<a class="award-poster-link" href="' + escapeHtml(getEpisodePageUrl(film.id)) + '">' +
     '<span class="award-poster-frame">' +
     (poster ? '<img class="award-poster" src="' + escapeHtml(poster) + '" alt="" loading="lazy" decoding="async">' : '<span class="award-poster-fallback">Poster unavailable</span>') +
     '</span><span class="award-film-title">' + escapeHtml(title) + '</span>' +
-    (result ? '<span class="award-result">' + escapeHtml(result) + '</span>' : '') +
     '<span class="award-episode-label">Listen to episode <span aria-hidden="true">›</span></span></a>';
 }
 
-function awardPosterGallery(award, winners, available, collection = false, context = {}) {
+function awardPosterGallery(award, winners, available, collection = false) {
   if (!winners.length) {
     return '<div class="award-gallery-empty"><span class="award-empty">' +
       (available ? "No qualifying winner yet" : "Live voting data temporarily unavailable") + '</span></div>';
@@ -2484,7 +2474,7 @@ function awardPosterGallery(award, winners, available, collection = false, conte
     (collection ? '<div class="award-gallery-toolbar"><span>' + count + '</span></div>' : '');
   return controls + '<div id="' + galleryId + '" class="award-poster-gallery' + (collection ? ' award-poster-gallery--collection' : '') + '"' +
     (multiple ? ' tabindex="0" role="region" aria-label="' + escapeHtml(award.label) + ' films"' : '') + '>' +
-    winners.map(film => awardPosterLink(film, award, context)).join("") + '</div>';
+    winners.map(awardPosterLink).join("") + '</div>';
 }
 
 function bindAwardGalleryControls(root) {
@@ -2553,7 +2543,7 @@ async function loadDedicatedAwards() {
         collection,
         html: '<article class="award-card' + (collection ? ' award-card--collection' : '') + '" data-award="' + escapeHtml(award.key) + '">' +
           '<h2 class="award-heading">' + escapeHtml(award.label) + '</h2><p class="award-description">' + escapeHtml(DEDICATED_AWARD_DESCRIPTIONS[award.key] || award.description) + '</p>' +
-          '<div class="award-winners">' + awardPosterGallery(award, winners, available, collection, context) + '</div></article>'
+          '<div class="award-winners">' + awardPosterGallery(award, winners, available, collection) + '</div></article>'
       };
     });
     list.innerHTML = items.filter(item => !item.collection).map(item => item.html).join("");
