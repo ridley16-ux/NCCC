@@ -2370,6 +2370,15 @@ body.modal-open {
 #showdown-done[hidden],.showdown-match[hidden],#showdown-prompt[hidden]{display:none}
 #showdown-done h3{font-size:24px;color:#f28c28;margin:0 0 14px}
 #showdown-quip{font-size:20px;line-height:1.45;margin:0 0 20px}
+#showdown-results{margin:0 0 20px;padding:14px 10px;background:#242424;border-radius:8px}
+#showdown-results[hidden]{display:none}
+.showdown-tally-label{font-size:13px;color:#bbb;margin:0 0 12px}
+.showdown-tally-numbers{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.showdown-tally-numbers strong{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+#showdown-rob-percent{color:#f28c28}#showdown-bhav-percent{color:#ae88cf}
+.showdown-tally-track{display:flex;height:12px;background:#555;border-radius:8px;overflow:hidden;margin:10px 0}
+#showdown-rob-bar{background:#f28c28}#showdown-bhav-bar{background:#ae88cf}
+#showdown-total{font-size:12px;color:#bbb;margin:8px 0 0}
 #showdown-finish{background:#f28c28;color:#191919;border:0;border-radius:6px;font-weight:800;padding:10px 22px}
 @media(max-width:380px){#showdown-dialog{padding:20px 10px 12px}.showdown-match{gap:4px;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}.showdown-choice{padding:5px}}
 </style>
@@ -2400,6 +2409,12 @@ body.modal-open {
   <div id="showdown-done" hidden>
     <h3 id="showdown-confirmation">Vote counted!</h3>
     <p id="showdown-quip"></p>
+    <div id="showdown-results" hidden aria-live="polite">
+      <p class="showdown-tally-label">The audience has spoken… so far.</p>
+      <div class="showdown-tally-numbers"><div>ROB<strong id="showdown-rob-percent">—</strong></div><div>BHAV<strong id="showdown-bhav-percent">—</strong></div></div>
+      <div class="showdown-tally-track" aria-hidden="true"><div id="showdown-rob-bar"></div><div id="showdown-bhav-bar"></div></div>
+      <p id="showdown-total"></p>
+    </div>
     <button type="button" id="showdown-finish">Back to the films</button>
   </div>
 </dialog>
@@ -6841,7 +6856,44 @@ function initAmericanPsychoShowdown() {
   const setStored = (storage, key, value) => { try { window[storage].setItem(key,value); } catch {} };
   let choice = getStored("localStorage",voteKey);
   let busy = false;
-  function showConfirmation(winner) {
+  function showResults(results) {
+    const panel=document.getElementById("showdown-results");
+    if(!results || !Number.isFinite(results.rob) || !Number.isFinite(results.bhav) || results.rob<0 || results.bhav<0 || results.rob+results.bhav<=0) {
+      panel.hidden=true;
+      status.textContent="Live results are temporarily unavailable. Your vote has been counted.";
+      return;
+    }
+    const total=results.rob+results.bhav;
+    const robPct=Math.round(100*results.rob/total);
+    const bhavPct=100-robPct;
+    document.getElementById("showdown-rob-percent").textContent=robPct+"%";
+    document.getElementById("showdown-bhav-percent").textContent=bhavPct+"%";
+    document.getElementById("showdown-rob-bar").style.width=robPct+"%";
+    document.getElementById("showdown-bhav-bar").style.width=bhavPct+"%";
+    document.getElementById("showdown-total").textContent=total.toLocaleString("en-GB")+(total===1?" vote cast":" votes cast");
+    panel.hidden=false;
+    status.textContent="";
+  }
+  async function requestShowdown(payload) {
+    const response=await fetch(SUPABASE_URL+"/functions/v1/cast_showdown_vote",{
+      method:"POST",
+      headers:{"Content-Type":"application/json",apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY},
+      body:JSON.stringify({visitor_id:getVisitorId(),...payload})
+    });
+    const result=await response.json();
+    if(!response.ok || !["rob","bhav"].includes(result.choice)) throw new Error("Vote not confirmed");
+    return result;
+  }
+  async function refreshShowdownResults() {
+    status.textContent="Loading audience results…";
+    try {
+      const result=await requestShowdown({action:"results"});
+      showConfirmation(result.choice,result.results);
+    } catch(error) {
+      showResults(null);
+    }
+  }
+  function showConfirmation(winner, results) {
     choice = winner;
     setStored("localStorage",voteKey,winner);
     document.getElementById("showdown-match").hidden = true;
@@ -6849,15 +6901,17 @@ function initAmericanPsychoShowdown() {
     document.getElementById("showdown-done").hidden = false;
     document.getElementById("showdown-confirmation").textContent = "Vote counted for " + (winner === "rob" ? "Rob!" : "Bhav!");
     document.getElementById("showdown-quip").textContent = winner === "rob"
-      ? "“Excellent choice. Kev’s going to absolutely hate that.” — Rob"
-      : "“I’m not angry. I’m just deeply disappointed in you.” — Rob";
+      ? "Excellent choice! Kev is going to absolutely hate that."
+      : "Vote counted. Rob isn’t angry, just deeply disappointed in you.";
     status.textContent = "";
+    if(results !== undefined) showResults(results);
     open.textContent = "The Showdown... You voted for " + (winner === "rob" ? "Rob" : "Bhav");
     if(dialog.open) document.getElementById("showdown-finish").focus();
   }
   function openPoll() {
     if (!dialog.open) dialog.showModal();
     setStored("sessionStorage",seenKey,"1");
+    if(choice==="rob"||choice==="bhav") refreshShowdownResults();
   }
   open.addEventListener("click",openPoll);
   dialog.querySelector(".showdown-close").addEventListener("click",()=>dialog.close());
@@ -6873,14 +6927,8 @@ function initAmericanPsychoShowdown() {
     busy=true; options.forEach(b=>b.disabled=true);
     status.textContent="Counting your vote…";
     try {
-      const response=await fetch(SUPABASE_URL+"/functions/v1/cast_showdown_vote",{
-        method:"POST",
-        headers:{"Content-Type":"application/json",apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY},
-        body:JSON.stringify({visitor_id:getVisitorId(),choice:button.dataset.choice})
-      });
-      const result=await response.json();
-      if(!response.ok || !["rob","bhav"].includes(result.choice)) throw new Error("Vote not confirmed");
-      showConfirmation(result.choice);
+      const result=await requestShowdown({choice:button.dataset.choice});
+      showConfirmation(result.choice,result.results??null);
     } catch(error) {
       console.error("Showdown vote failed",error);
       status.textContent="Your vote couldn't be confirmed. Please try again.";
