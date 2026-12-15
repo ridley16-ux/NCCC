@@ -1,0 +1,35 @@
+---
+layout: null
+---
+{%- capture manifest_json -%}{% include_relative manifest.json %}{%- endcapture -%}
+{
+  "version": 1,
+  "manifest": {{ manifest_json | jsonify }},
+  "records": {
+    {%- assign first_record = true -%}
+    {%- for file in site.static_files -%}
+      {%- assign relative = file.path | remove_first: '/assets/data/films/' -%}
+      {%- assign parts = relative | split: '/' -%}
+      {%- assign writer = parts | first -%}
+      {%- if relative != file.path and file.extname == '.json' and parts.size == 2 -%}
+        {%- if writer == 'robs' or writer == 'real' or writer == 'kevs' or writer == 'bhavs' -%}
+          {%- unless first_record -%},{%- endunless -%}
+          {%- capture film_json -%}{% include_relative {{ relative }} %}{%- endcapture -%}
+          {{ file.path | jsonify }}: {{ film_json | jsonify }}
+          {%- assign first_record = false -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  },
+  "transcripts": [
+    {%- assign first_transcript = true -%}
+    {%- for file in site.static_files -%}
+      {%- assign relative = file.path | remove_first: '/assets/data/transcripts/' -%}
+      {%- if relative != file.path and file.extname == '.txt' -%}
+        {%- unless first_transcript -%},{%- endunless -%}
+        {{ file.path | jsonify }}
+        {%- assign first_transcript = false -%}
+      {%- endif -%}
+    {%- endfor -%}
+  ]
+}
