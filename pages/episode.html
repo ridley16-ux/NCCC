@@ -1120,7 +1120,7 @@ async function initEpisodePage() {
 
   try {
     allFilms = await loadFilmsData();
-    const film = allFilms.find((entry) => entry?.id === id);
+    const film = allFilms.find((entry) => entry?.id === id && entry.active);
 
     if (!film) {
       showNotFoundState();
