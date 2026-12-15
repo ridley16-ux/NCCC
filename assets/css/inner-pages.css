@@ -1,0 +1,122 @@
+/* Shared secondary-page layout. The leaderboard and individual episode pages are unaffected. */
+body .inner-page {
+  max-width:900px;
+  margin:0 auto 32px;
+  padding:24px 16px 40px;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  color:var(--nccc-paper);
+  box-shadow:none;
+  font-family:Arial,Helvetica,sans-serif;
+  line-height:1.6;
+}
+body .inner-page .inner-page-heading {
+  margin:0 0 24px;
+  padding:0 0 20px;
+  border:0;
+  border-bottom:1px solid var(--nccc-rule);
+  background:transparent;
+  border-radius:0;
+  box-shadow:none;
+}
+body .inner-page .inner-page-heading h1 {
+  margin:0 0 10px;
+  font-family:var(--nccc-display);
+  font-size:clamp(30px,4.5vw,42px);
+  line-height:1.15;
+  font-weight:700;
+  letter-spacing:-.025em;
+  color:var(--nccc-paper);
+}
+body .inner-page .inner-page-heading p {
+  margin:8px 0 0;
+  color:var(--nccc-muted);
+  max-width:72ch;
+  font-size:16px;
+  line-height:1.6;
+}
+body .inner-page :is(.section-title,.listen-intro,.profile-name,.contact-name,.upcoming-banner__title) {
+  font-family:var(--nccc-display);
+  font-weight:700;
+  color:var(--nccc-paper);
+  letter-spacing:-.015em;
+}
+body .inner-page :is(.section-title,.listen-intro) {
+  font-size:23px;
+  line-height:1.25;
+}
+body .inner-page .section-title {margin:24px 0 14px}
+body .inner-page :is(.profile-name,.contact-name) {font-size:21px;margin:0;line-height:1.3}
+body .inner-page :is(.hero-card,.profile-card,.contact-tile,.listen-highlight,.upcoming-banner,.inner-page-player,.inner-page-section) {
+  background:var(--nccc-tile);
+  border:1px solid var(--nccc-rule);
+  border-radius:10px;
+  box-shadow:none;
+  padding:18px;
+  min-width:0;
+}
+body .inner-page .inner-page-section {margin-top:24px}
+body .inner-page .inner-page-section .section-title {margin-top:0}
+body .inner-page :is(.hero-content,.hero-copy) {text-align:left;align-items:flex-start}
+body .inner-page .hero-content {justify-content:center;min-width:0}
+body .inner-page .hero-image {border-radius:6px;border-color:var(--nccc-soft-rule)}
+body .inner-page :is(.hero-copy p,.profile-role,.profile-list,.expect-list,.contact-copy,.contact-role,.upcoming-banner__copy,.listen-subtitle) {
+  color:var(--nccc-muted);
+}
+body .inner-page :is(.profile-grid,.listen-grid) {gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+body .inner-page :is(.profile-avatar,.contact-avatar) {border-radius:6px;box-shadow:none;border:1px solid var(--nccc-soft-rule);width:64px;height:64px}
+body .inner-page .listen {margin-top:24px}
+body .inner-page .listen-highlight {margin:0}
+body .inner-page .listen-highlight .listen-intro {margin:0 0 16px;padding:0}
+body .inner-page .listen-highlight .listen-intro::after {display:none}
+body .inner-page .listen-btn {
+  background:var(--nccc-inset);
+  color:var(--nccc-paper);
+  border:1px solid var(--nccc-soft-rule);
+  border-radius:6px;
+  box-shadow:none;
+  min-height:76px;
+}
+body .inner-page .listen-btn:hover {border-color:var(--nccc-orange);transform:none;box-shadow:none}
+body .inner-page .listen-title {font-weight:700}
+body .inner-page .listen-subtitle {opacity:1;color:var(--nccc-orange)}
+body .inner-page .upcoming-banner-wrap {max-width:none;margin:0 0 16px}
+body .inner-page .upcoming-banner-wrap:empty {display:none}
+body .inner-page .upcoming-banner {width:100%;align-items:center}
+body .inner-page .upcoming-banner__content {text-align:left;gap:5px;min-width:0}
+body .inner-page .upcoming-banner__calendar {border-radius:6px;background:var(--nccc-paper)}
+body .inner-page .upcoming-banner__month {background:var(--nccc-orange);color:#171411}
+body .inner-page .upcoming-banner__label {color:var(--nccc-orange)}
+body .inner-page .inner-page-player {padding:16px;overflow:hidden}
+body .inner-page #buzzsprout-large-player {max-width:100%;min-width:0}
+body .inner-page #buzzsprout-large-player iframe {max-width:100%}
+body .inner-page .contact-stack {max-width:none;margin:0;gap:16px}
+body .inner-page .contact-tile:hover,body .inner-page .contact-tile:focus-within {border-color:var(--nccc-orange);box-shadow:none;transform:none}
+body .inner-page .contact-email {color:var(--nccc-orange);max-width:100%;white-space:normal;overflow-wrap:anywhere;overflow:visible}
+body .inner-page .contact-email:hover {text-decoration:underline;text-underline-offset:3px}
+body .inner-page .bullet-highlight {color:var(--nccc-paper)}
+body .inner-page .copy-btn {min-height:44px;min-width:44px;justify-content:center;background:var(--nccc-inset);color:var(--nccc-paper);border-color:var(--nccc-rule);border-radius:6px;box-shadow:none}
+body .inner-page .copy-btn:hover {border-color:var(--nccc-orange);background:var(--nccc-tile)}
+body .inner-page .contact-cta {max-width:none;color:var(--nccc-muted)}
+body .inner-page .contact-cta a {color:var(--nccc-orange)}
+body .inner-page #awards-status {font-size:14px;color:var(--nccc-muted);margin:0 0 16px}
+body .inner-page .award-card {padding:18px}
+body .inner-page .award-card .award-heading {font-size:23px}
+body .inner-page .award-card--collection .award-heading {font-size:23px}
+body .inner-page .award-winner {border:0;padding:0}
+body .inner-page :is(a,button,[tabindex]):focus-visible {outline:2px solid var(--nccc-orange);outline-offset:3px}
+@media(max-width:600px) {
+  body .inner-page {padding:20px 16px 32px}
+  body .inner-page .inner-page-heading {margin-bottom:20px;padding-bottom:16px}
+  body .inner-page :is(.hero-card,.profile-card,.contact-tile,.listen-highlight,.upcoming-banner,.inner-page-section,.award-card) {padding:16px}
+  body .inner-page .hero-card {flex-direction:column}
+  body .inner-page .hero-media {flex:0 1 auto;max-width:240px;align-self:center;width:100%}
+  body .inner-page :is(.profile-grid,.listen-grid) {grid-template-columns:minmax(0,1fr)}
+  body .inner-page .upcoming-banner {gap:12px}
+  body .inner-page .contact-tile {gap:12px}
+  body .inner-page :is(.profile-avatar,.contact-avatar) {width:56px;height:56px}
+}
+@media(prefers-reduced-motion:reduce) {
+  body .inner-page :is(.listen-btn,.contact-tile,.copy-btn) {transition:none}
+}

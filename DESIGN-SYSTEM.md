@@ -15,3 +15,6 @@ No homepage intro, duplicate latest-episode feature, extra page or layout change
 
 ## Awards presentation
 Regular awards are equal-sized poster-led tiles with direct episode links, no decorative emojis, and horizontal poster browsing for joint winners. Fixed It is a separate full-width, scrollable poster collection so every qualifying film stays visible and reachable without making regular awards uneven. Keep all live award rules unchanged.
+
+## Secondary pages
+About Us, Listen, Contact and Awards use a shared `.inner-page` shell and `.inner-page-heading` with left-aligned serif titles, cream text, thin bronze divider, 900px max width and consistent tile padding and section spacing. Rules live in `assets/css/inner-pages.css`, scoped to these pages. Keep the existing content, player, contact actions and Awards 2-column grid with full-width Fixed It collection. Do not change the leaderboard.
