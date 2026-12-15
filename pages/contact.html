@@ -270,7 +270,7 @@ label {
 }
 </style>
 <link rel="stylesheet" href="/assets/css/design-system.css?v=20261215-approved">
-<link rel="stylesheet" href="/assets/css/inner-pages.css?v=20261215-combined">
+<link rel="stylesheet" href="/assets/css/inner-pages.css?v=20261215-contact-latest">
 </head>
 
 <body>
@@ -297,7 +297,7 @@ label {
       <div class="hero-content">
         <div class="hero-copy">
           <p>No Context Cinema Club is the podcast where classic films are boldly rewritten by someone who hasn’t seen them.</p>
-          <p>Each week, Rob builds an entirely new plot from the title alone, while Kev drip-feeds clues designed to help - but usually don’t. No research. No Googling. No takebacks.</p>
+          <p>Each week, Rob builds an entirely new plot from the title alone, while Kev drip-feeds clues that are supposed to help, but usually don’t. No research. No Googling. No takebacks.</p>
           <p>What follows: confident chaos, accidental parallels, unnecessary montages, and a final score for coherence, originality and entertainment.</p>
         </div>
       </div>
@@ -317,7 +317,7 @@ label {
         <ul class="profile-list">
           <li>Chief judge of coherence, entertainment and originality, with an uncanny ability to find a plot hole halfway through a sentence.</li>
           <li>Host of Movie in a Minute, dispenser of film recommendations that Rob may never watch, and reader of listener correspondence from the likes of Auditor Tom.</li>
-          <li>Lists Four Lions and Event Horizon among his favourite films — both have already received the No Context treatment.</li>
+          <li>Lists Four Lions and Event Horizon among his favourite films. Both have already received the No Context treatment.</li>
           <li>Occasionally swaps the judge’s chair for the writer’s seat, as he did for The Man from Earth. Suddenly, coherence matters rather more.</li>
         </ul>
         
@@ -380,15 +380,27 @@ label {
   <section class="inner-page-section">
     <h2 class="section-title">What to expect</h2>
     <ul class="expect-list">
-      <li>Weekly episodes built on one simple rule: no research, no takebacks</li>
-      <li>Rob rewriting iconic films from the title alone</li>
-      <li>Strategic clues from Kev that somehow make things worse</li>
-      <li>Ridiculous plot twists, accidental parallels, and unnecessary montages</li>
-      <li>A final score for coherence, originality, and entertainment</li>
-      <li>Very few spoilers for the real film (usually)</li>
+      <li><strong>One film, no context.</strong> A real film title and a handful of carefully chosen clues are the starting point for an entirely new story.</li>
+      <li><strong>No takebacks.</strong> Once a plot point is locked in, the writer has to live with the consequences. At least, that's the theory.</li>
+      <li><strong>Movie in a Minute.</strong> Kev takes on the real film in a race against the clock.</li>
+      <li><strong>The verdict.</strong> Each rewrite is scored out of ten for coherence, entertainment and originality. You can rate the films yourself on the leaderboard.</li>
+      <li><strong>Rob's revenge quiz.</strong> The tables turn as Kev faces a quiz inspired by the world of film and television.</li>
+      <li><strong>Listener challenges, correspondence and occasional guest rewrites.</strong> From Auditor Tom's fact-checks to listeners putting their own storytelling skills to the test, everyone is welcome in the club.</li>
     </ul>
   </section>
-  <p class="combined-listen-link"><a class="button" href="/pages/listen.html">Listen to the podcast</a></p>
+  <section class="inner-page-section contact-latest" aria-labelledby="contact-latest-heading">
+    <h2 class="section-title" id="contact-latest-heading">Listen to our latest episode</h2>
+    <div id="contact-latest-episode" class="contact-latest-episode" hidden>
+      <a id="contact-latest-poster-link" class="contact-latest-poster-link" href="/pages/listen.html"><img id="contact-latest-poster" alt="" loading="lazy" decoding="async"></a>
+      <div class="contact-latest-details">
+        <p id="contact-latest-date" class="contact-latest-date"></p>
+        <h3 id="contact-latest-title"></h3>
+        <p id="contact-latest-summary"></p>
+        <a id="contact-latest-play" class="button" href="/pages/listen.html">Listen to episode</a>
+      </div>
+    </div>
+    <p id="contact-latest-fallback"><a class="button" href="/pages/listen.html">Listen to the podcast</a></p>
+  </section>
 </main>
 
 <div id="site-footer"></div>
@@ -482,5 +494,6 @@ label {
   });
 
 </script>
+<script type="module" src="/assets/js/contact-latest.js?v=1"></script>
 </body>
 </html>
