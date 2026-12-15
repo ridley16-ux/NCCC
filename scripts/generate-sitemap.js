@@ -50,7 +50,8 @@ const generate=function generate(records, transcriptNames, now) {
    for(const x of g.rewrites){
     const f=x.film,w=owner(x),u=routes[f.id],title=`${g.name} Reimagined – ${w}’s Version | ${brand}`;
     const tr=typeof f.transcriptTxt==="string"?f.transcriptTxt.split("/").pop():String(f.transcriptId||f.transcript_id||f.id.replace(/^(rob|kev|bhav|real)-/,""))+".txt";
-    const transcript=transcriptNames.includes(tr)?tr:null;
+    const candidate=tr==="term2jd.txt"?"t2.txt":tr;
+    const transcript=transcriptNames.includes(candidate)?candidate:null;
     const published=f.podcasted_at||f.podcastDate;
     const schema={"@type":"PodcastEpisode","@id":base+u+"#episode",name:`${g.name} reimagined – ${w}’s version`,description:f.summary,url:base+u,image:imageFor(f),partOfSeries:{"@type":"PodcastSeries","@id":base+"/#podcast",name:brand,url:base+"/"},...(published?{datePublished:published}:{})};
     const others=g.rewrites.filter(y=>y!==x).map(y=>`<li>${link(g.url+slug(owner(y))+"s-version/",owner(y)+"’s version")}</li>`).join("");
