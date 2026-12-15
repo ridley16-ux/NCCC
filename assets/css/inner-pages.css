@@ -172,3 +172,10 @@ body .combined-contact-page #contact-latest-fallback {margin:0}
   body .combined-contact-page .contact-latest-episode {grid-template-columns:1fr}
   body .combined-contact-page .contact-latest-poster-link {max-width:140px}
 }
+
+/* Quiet inline copy control; keep the accessible touch target without a visible box. */
+body .combined-contact-page .contact-email-row {gap:4px}
+body .combined-contact-page .copy-btn {flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:var(--nccc-muted);border-radius:4px;box-shadow:none;justify-content:center;align-items:center}
+body .combined-contact-page .copy-btn:hover,body .combined-contact-page .copy-btn:focus-visible {background:transparent;color:var(--nccc-orange)}
+body .combined-contact-page .copy-ico {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body .combined-contact-page .contact-tile.copied .copy-btn {color:var(--nccc-orange)}
