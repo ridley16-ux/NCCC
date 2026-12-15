@@ -270,16 +270,21 @@ img, svg {
 
 </style>
 <link rel="stylesheet" href="/assets/css/design-system.css?v=20261215-approved">
+<link rel="stylesheet" href="/assets/css/inner-pages.css?v=20261215-consistent">
 </head>
 
 <body>
 <div id="site-header"></div>
 
-<div id="upcoming-episode-banner" class="upcoming-banner-wrap" aria-live="polite"></div>
-
-<div class="content">
-  <h2>Listen Now</h2>
+<main class="content inner-page">
+  <header class="inner-page-heading">
+    <h1>Listen</h1>
+    <p>Catch up on the latest rewrites or find your favourite episode.</p>
+  </header>
+  <div id="upcoming-episode-banner" class="upcoming-banner-wrap" aria-live="polite"></div>
+  <section class="inner-page-player" aria-label="Podcast episodes">
   <div id='buzzsprout-large-player'></div><script type='text/javascript' charset='utf-8' src='https://www.buzzsprout.com/2591128.js?container_id=buzzsprout-large-player&player=large'></script>
+  </section>
   <section class="listen">
     <div class="listen-highlight">
       <p class="listen-intro">Pick your preferred player to start listening.</p>
@@ -319,7 +324,7 @@ img, svg {
       </div>
     </div>
   </section>
-</div>
+</main>
 <div id="site-footer"></div>
 <script src="/assets/js/shared.js"></script>
 <script>
