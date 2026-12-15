@@ -29,6 +29,7 @@ const localRatings = awardsPage ? {} : loadLocalRatings();
 const includeFutureFilms = window.NCCC_OPS?.includeFuture === true;
 let openTooltip = null;
 
+const BOX_OFFICE_BOMB_MIN_VOTES = 3;
 const INSIGHT_MIN_VOTES = 1;
 const INSIGHT_GAP_MIN = 1;
 const INSIGHT_DIV_MIN = 1;
@@ -90,17 +91,26 @@ const AWARDS = [
     })
   },
   {
-    key: "new",
-    label: "New",
-    emoji: "🆕",
-    rosetteClass: "rosette--new",
-    description: "The most recently podcasted film. Not really an award but nice to know.",
-    singularLabel: "Most recent",
-    pluralLabel: "Most recent",
-    emptyWinnersText: "Most recent: —",
-    getWinners: (films) => getTopAwardWinners(films, (film) => {
-      const newest = getNewestFilmTimestamp(film);
-      return Number.isFinite(newest) ? newest : null;
+    key: "box-office-hit",
+    label: "Box Office Hit",
+    emoji: "",
+    rosetteClass: "rosette--box-office-hit",
+    description: "The rewrite with the most listener votes, regardless of rating.",
+    getWinners: (films, aggregates) => getTopAwardWinners(films, (film) => {
+      const count = getListenerCount(film, aggregates);
+      return count > 0 ? count : null;
+    })
+  },
+  {
+    key: "box-office-bomb",
+    label: "Box Office Bomb",
+    emoji: "",
+    rosetteClass: "rosette--box-office-bomb",
+    description: "The lowest listener rating, with at least three listener votes.",
+    getWinners: (films, aggregates) => getTopAwardWinners(films, (film) => {
+      const count = getListenerCount(film, aggregates);
+      const rating = getListenerAverage10(film, aggregates);
+      return count >= BOX_OFFICE_BOMB_MIN_VOTES && Number.isFinite(rating) ? -rating : null;
     })
   },
   {
@@ -170,25 +180,17 @@ const AWARDS = [
     )
   },
   {
-    key: "lost-plot",
-    label: "Lost the Plot",
-    emoji: "🌀",
-    rosetteClass: "rosette--lost-plot",
-    description: "Furthest from the real film.",
-    shouldDisplay: (films, aggregates) => films.some((film) => (
-      Number.isFinite(getRottenTomatoesScore10(film, aggregates))
-    )),
-    getWinners: (films, aggregates) => getBestSingleWinner(
-      films,
-      (film) => {
-        const kevRating = getKevRating10(film, aggregates);
-        const listenerAvg = getListenerAverage10(film, aggregates);
-        const rottenScore = getRottenTomatoesScore10(film, aggregates);
-        if (!Number.isFinite(kevRating) || !Number.isFinite(listenerAvg) || !Number.isFinite(rottenScore)) return null;
-        return (Math.abs(kevRating - rottenScore) + Math.abs(listenerAvg - rottenScore)) / 2;
-      },
-      (film) => getListenerCount(film, aggregates)
-    )
+    key: "critically-panned",
+    label: "Critically Panned",
+    emoji: "",
+    rosetteClass: "rosette--critically-panned",
+    description: "The lowest score awarded by the judging host.",
+    getWinners: (films, aggregates) => getTopAwardWinners(films, (film) => {
+      const raw = film.kev_rating_10 ?? film.kevRating10 ?? film.kevScore ?? film.score;
+      if (raw == null || raw === "") return null;
+      const rating = getKevRating10(film, aggregates);
+      return Number.isFinite(rating) ? -rating : null;
+    })
   },
   {
     key: "fixed-it",
@@ -203,23 +205,6 @@ const AWARDS = [
       if (!Number.isFinite(kevRating) || !Number.isFinite(rottenScore)) return false;
       return kevRating > rottenScore;
     })
-  },
-  {
-    key: "consensus-achieved",
-    label: "Consensus Achieved",
-    emoji: "🤝",
-    rosetteClass: "rosette--consensus",
-    description: "Kev and listeners agreed the most.",
-    getWinners: (films, aggregates) => getBestSingleWinnerLowest(
-      films,
-      (film) => {
-        const kevRating = getKevRating10(film, aggregates);
-        const listenerAvg = getListenerAverage10(film, aggregates);
-        if (!Number.isFinite(kevRating) || !Number.isFinite(listenerAvg)) return null;
-        return Math.abs(kevRating - listenerAvg);
-      },
-      (film) => getListenerCount(film, aggregates)
-    )
   }
 ];
 
@@ -2465,17 +2450,27 @@ function toggleFilmSearch() {
 }
 
 // Dedicated awards presentation only. Award definitions and winner selectors are unchanged.
-function awardPosterLink(film) {
+function awardPosterLink(film, award, context) {
   const title = getFilmDisplayTitle(film) || film.title || "Untitled";
   const poster = getPosterForFilm(film);
+  let result = "";
+  if (award.key === "box-office-hit") {
+    const count = getListenerCount(film, context);
+    result = count + (count === 1 ? " listener vote" : " listener votes");
+  } else if (award.key === "box-office-bomb" || award.key === "critically-panned") {
+    const isAudience = award.key === "box-office-bomb";
+    const rating = isAudience ? getListenerAverage10(film, context) : getKevRating10(film, context);
+    if (Number.isFinite(rating)) result = (isAudience ? "Listener rating: " : "Host score: ") + Math.round(rating * 10) + "%";
+  }
   return '<a class="award-poster-link" href="' + escapeHtml(getEpisodePageUrl(film.id)) + '">' +
     '<span class="award-poster-frame">' +
     (poster ? '<img class="award-poster" src="' + escapeHtml(poster) + '" alt="" loading="lazy" decoding="async">' : '<span class="award-poster-fallback">Poster unavailable</span>') +
     '</span><span class="award-film-title">' + escapeHtml(title) + '</span>' +
+    (result ? '<span class="award-result">' + escapeHtml(result) + '</span>' : '') +
     '<span class="award-episode-label">Listen to episode <span aria-hidden="true">›</span></span></a>';
 }
 
-function awardPosterGallery(award, winners, available, collection = false) {
+function awardPosterGallery(award, winners, available, collection = false, context = {}) {
   if (!winners.length) {
     return '<div class="award-gallery-empty"><span class="award-empty">' +
       (available ? "No qualifying winner yet" : "Live voting data temporarily unavailable") + '</span></div>';
@@ -2486,10 +2481,10 @@ function awardPosterGallery(award, winners, available, collection = false) {
   const controls = multiple ? '<div class="award-gallery-toolbar"><span>' + count + '</span><div class="award-gallery-buttons">' +
     '<button type="button" data-award-scroll="-1" aria-controls="' + galleryId + '" aria-label="Previous ' + escapeHtml(award.label) + ' films">‹</button>' +
     '<button type="button" data-award-scroll="1" aria-controls="' + galleryId + '" aria-label="Next ' + escapeHtml(award.label) + ' films">›</button></div></div>' :
-    '<div class="award-gallery-toolbar"><span>' + count + '</span></div>';
+    (collection ? '<div class="award-gallery-toolbar"><span>' + count + '</span></div>' : '');
   return controls + '<div id="' + galleryId + '" class="award-poster-gallery' + (collection ? ' award-poster-gallery--collection' : '') + '"' +
     (multiple ? ' tabindex="0" role="region" aria-label="' + escapeHtml(award.label) + ' films"' : '') + '>' +
-    winners.map(awardPosterLink).join("") + '</div>';
+    winners.map(film => awardPosterLink(film, award, context)).join("") + '</div>';
 }
 
 function bindAwardGalleryControls(root) {
@@ -2519,13 +2514,13 @@ function bindAwardGalleryControls(root) {
 const DEDICATED_AWARD_DESCRIPTIONS = {
   "kev-pick": "The rewrite with the highest score from the judging host, based on coherence, entertainment and originality, each marked out of ten. The earliest episode keeps the award if two films share the top score.",
   "listener-pick": "The people's favourite. This goes to the rewrite with the highest overall listener rating on our leaderboard, rather than the most votes. A film needs at least one listener vote to qualify, and tied favourites share the award.",
-  "new": "Fresh from the recording booth. This spot celebrates the most recently released rewrite, regardless of its score or popularity. It changes whenever a newer film is released, so it's a great place to start if you're catching up.",
+  "box-office-hit": "The film that gets the most people voting. This award counts listener votes, regardless of whether those votes are good or bad. At least one vote is required, and films with the same highest vote count share the award.",
+  "box-office-bomb": "The audience's least favourite rewrite. This goes to the lowest overall listener rating, but a film needs at least three listener votes before it qualifies. Films tied for the lowest rating share the award.",
   "most-underrated": "The listeners think the judging host got it wrong. This goes to the rewrite with the biggest positive gap between the listener rating and the host's score. For example, an audience score of 85% against a host score of 60% gives a 25-point gap.",
   "most-overrated": "The judging host was a little too generous, according to the listeners. This goes to the rewrite with the biggest gap in the opposite direction. For example, a host score of 90% and a listener score of 65% gives a 25-point gap.",
   "most-divisive": "A film that splits the room. This measures how widely individual listener ratings differ, rather than whether listeners agree with the host. A film receiving a mixture of very high and very low scores can be more divisive than one everyone rates poorly.",
-  "lost-plot": "The rewrite that strays furthest from the original film in terms of ratings. We average the absolute differences between the original's Rotten Tomatoes score and both the host and listener scores for the rewrite. This measures rating differences, not plot similarity.",
-  "fixed-it": "According to our judging host, these rewrites beat the originals. Every rewrite whose host score is higher than the original film's Rotten Tomatoes rating earns a place here. There is no single champion, so the collection grows as more films qualify.",
-  "consensus-achieved": "The rare occasion when the judging host and the audience see eye to eye. This award goes to the rewrite with the smallest difference between the host score and overall listener rating, whether they both loved it or both thought it was terrible."
+  "critically-panned": "The judging host's least favourite rewrite. This goes to the film with the lowest host score across coherence, entertainment and originality. If several films share the lowest score, they share the award.",
+  "fixed-it": "According to our judging host, these rewrites beat the originals. Every rewrite whose host score is higher than the original film's Rotten Tomatoes rating earns a place here. There is no single champion, so the collection grows as more films qualify."
 };
 
 async function loadDedicatedAwards() {
@@ -2549,7 +2544,7 @@ async function loadDedicatedAwards() {
     const voteDetails = results[1].status === "fulfilled" && results[1].value !== null && !!supabaseClient;
     await fetchAwardsLastUpdated();
     const context = { audienceScores, allFilms };
-    const hostOnly = new Set(["kev-pick", "new", "fixed-it"]);
+    const hostOnly = new Set(["kev-pick", "critically-panned", "fixed-it"]);
     const items = getVisibleAwards(released, context).map(award => {
       const available = (liveScores || hostOnly.has(award.key)) && (award.key !== "most-divisive" || voteDetails);
       const winners = available ? award.getWinners(released, context) : [];
@@ -2558,7 +2553,7 @@ async function loadDedicatedAwards() {
         collection,
         html: '<article class="award-card' + (collection ? ' award-card--collection' : '') + '" data-award="' + escapeHtml(award.key) + '">' +
           '<h2 class="award-heading">' + escapeHtml(award.label) + '</h2><p class="award-description">' + escapeHtml(DEDICATED_AWARD_DESCRIPTIONS[award.key] || award.description) + '</p>' +
-          '<div class="award-winners">' + awardPosterGallery(award, winners, available, collection) + '</div></article>'
+          '<div class="award-winners">' + awardPosterGallery(award, winners, available, collection, context) + '</div></article>'
       };
     });
     list.innerHTML = items.filter(item => !item.collection).map(item => item.html).join("");

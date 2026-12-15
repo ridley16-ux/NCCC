@@ -22,3 +22,5 @@ About & Contact, Listen and Awards use a shared `.inner-page` shell and `.inner-
 About Us and Contact are combined at `/pages/contact.html`. Keep the old About URL as a compatibility redirect; the main navigation and sitemap should not duplicate it. Podcast platform buttons remain on Listen.
 
 Contact uses unframed circular host icons and a latest playable episode tile at the bottom, selected from released rewrites only. Keep this feature off the leaderboard. Avoid em dashes in Contact copy.
+
+Awards update: Box Office Hit (most votes), Box Office Bomb (lowest listener rating, at least 3 votes), and Critically Panned (lowest host score) replace New, Lost the Plot and Consensus Achieved. Shared leaderboard award badges follow the same definitions. Ties in the new categories share the award. Single-winner cards have no count label; regular posters have a 240px maximum width, with Fixed It retaining its collection layout.

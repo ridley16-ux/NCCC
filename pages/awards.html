@@ -29,25 +29,29 @@ body .award-card .award-winners{margin-top:auto;min-width:0;display:block}
 .award-gallery-buttons button:disabled{opacity:.38;cursor:default}
 .award-poster-gallery{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--nccc-rule) var(--nccc-inset);padding:4px 3px 8px;margin:0 -3px;align-items:start}
 .award-poster-link{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;scroll-snap-align:start;text-align:center;text-decoration:none;color:var(--nccc-paper)}
-.award-poster-frame{display:grid;place-items:center;aspect-ratio:2/3;width:100%;max-width:180px;background:var(--nccc-inset);border:1px solid var(--nccc-soft-rule);border-radius:4px;overflow:hidden}
+.award-poster-frame{display:grid;place-items:center;aspect-ratio:2/3;width:100%;max-width:240px;background:var(--nccc-inset);border:1px solid var(--nccc-soft-rule);border-radius:4px;overflow:hidden}
 .award-poster{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
 .award-poster-fallback{font-size:13px;color:var(--nccc-muted);padding:10px}
 .award-film-title{font-family:var(--nccc-display);font-weight:700;font-size:17px;line-height:1.3;min-height:3.9em;overflow-wrap:anywhere}
 .award-episode-label{font-size:13px;font-weight:600;color:var(--nccc-orange)}
 .award-poster-link:hover .award-film-title,.award-poster-link:hover .award-episode-label{text-decoration:underline;text-underline-offset:3px}
 .award-poster-link:hover .award-poster-frame{border-color:var(--nccc-orange)}
-.award-gallery-empty{display:grid;place-items:center;min-height:calc(270px + 44px + 4.8em);text-align:center;color:var(--nccc-muted);padding:12px}
+.award-gallery-empty{display:grid;place-items:center;min-height:calc(360px + 4.8em);text-align:center;color:var(--nccc-muted);padding:12px}
 .awards-collection{margin-top:22px}
 .awards-collection:empty{display:none}
 body .award-card--collection .award-heading{min-height:0;font-size:28px}
 .award-poster-gallery--collection{grid-auto-columns:clamp(130px,23%,180px);gap:16px;scroll-snap-type:x proximity}
 .award-card--collection .award-gallery-empty{min-height:110px}
 .award-card--collection .award-film-title{font-size:16px}
+.award-card--collection .award-poster-frame{max-width:180px}
+.award-result{font-size:14px;font-weight:700;color:var(--nccc-paper)}
+.award-card:not(.award-card--collection) .award-winners{margin-top:auto}
+.award-card:not(.award-card--collection) .award-poster-gallery{padding-top:8px}
 @media(max-width:780px){.award-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.award-grid{grid-template-columns:minmax(0,1fr)}body .award-card .award-heading{min-height:0}.award-poster-frame{max-width:180px}.award-poster-gallery--collection{grid-auto-columns:clamp(130px,47%,180px)}}
+@media(max-width:480px){.award-grid{grid-template-columns:minmax(0,1fr)}body .award-card .award-heading{min-height:0}.award-poster-frame{max-width:240px}.award-poster-gallery--collection{grid-auto-columns:clamp(130px,47%,180px)}}
 
 </style>
-<link rel="stylesheet" href="/assets/css/design-system.css?v=20261215-approved">
+<link rel="stylesheet" href="/assets/css/design-system.css?v=20261215-box-office">
 <link rel="stylesheet" href="/assets/css/inner-pages.css?v=20261215-consistent">
 </head>
 <body data-page="awards">
@@ -75,6 +79,6 @@ for (const [id,path] of [["site-header","/assets/header.html"],["site-footer","/
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script type="module" src="/assets/js/leaderboard.js?v=20261215-award-context"></script>
+<script type="module" src="/assets/js/leaderboard.js?v=20261215-box-office"></script>
 </body>
 </html>
