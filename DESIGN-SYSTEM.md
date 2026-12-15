@@ -26,6 +26,3 @@ Contact uses unframed circular host icons and a latest playable episode tile at 
 Awards update: Box Office Hit (most votes), Box Office Bomb (lowest listener rating, at least 3 votes), and Critically Panned (lowest host score) replace New, Lost the Plot and Consensus Achieved. Shared leaderboard award badges follow the same definitions. Ties in the new categories share the award. Single-winner cards have no count label; regular posters have a 240px maximum width, with Fixed It retaining its collection layout.
 
 Award tiles do not display actual vote counts or scores. Centre the film title vertically and horizontally in the reserved space between poster and episode link; keep consistent tile dimensions.
-
-## The Cutting Room
-The existing `/films/` library is the editorial discovery destination. It features only released rewrites with a full, reviewed editorial record in `assets/data/editorials.json`, newest first. The complete film archive stays in a disclosure below the editorial tiles. Reuse canonical writer-version URLs, original posters, the approved tile system and episode links. Clearly label imagined films and casting; include a spoiler warning before the full plot. No American Psycho editorial until approved.
