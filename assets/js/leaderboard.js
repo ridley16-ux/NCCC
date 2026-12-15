@@ -2515,6 +2515,19 @@ function bindAwardGalleryControls(root) {
   });
 }
 
+// Expanded explanations are exclusive to the dedicated Awards page.
+const DEDICATED_AWARD_DESCRIPTIONS = {
+  "kev-pick": "The rewrite with the highest score from the judging host, based on coherence, entertainment and originality, each marked out of ten. The earliest episode keeps the award if two films share the top score.",
+  "listener-pick": "The people's favourite. This goes to the rewrite with the highest overall listener rating on our leaderboard, rather than the most votes. A film needs at least one listener vote to qualify, and tied favourites share the award.",
+  "new": "Fresh from the recording booth. This spot celebrates the most recently released rewrite, regardless of its score or popularity. It changes whenever a newer film is released, so it's a great place to start if you're catching up.",
+  "most-underrated": "The listeners think the judging host got it wrong. This goes to the rewrite with the biggest positive gap between the listener rating and the host's score. For example, an audience score of 85% against a host score of 60% gives a 25-point gap.",
+  "most-overrated": "The judging host was a little too generous, according to the listeners. This goes to the rewrite with the biggest gap in the opposite direction. For example, a host score of 90% and a listener score of 65% gives a 25-point gap.",
+  "most-divisive": "A film that splits the room. This measures how widely individual listener ratings differ, rather than whether listeners agree with the host. A film receiving a mixture of very high and very low scores can be more divisive than one everyone rates poorly.",
+  "lost-plot": "The rewrite that strays furthest from the original film in terms of ratings. We average the absolute differences between the original's Rotten Tomatoes score and both the host and listener scores for the rewrite. This measures rating differences, not plot similarity.",
+  "fixed-it": "According to our judging host, these rewrites beat the originals. Every rewrite whose host score is higher than the original film's Rotten Tomatoes rating earns a place here. There is no single champion, so the collection grows as more films qualify.",
+  "consensus-achieved": "The rare occasion when the judging host and the audience see eye to eye. This award goes to the rewrite with the smallest difference between the host score and overall listener rating, whether they both loved it or both thought it was terrible."
+};
+
 async function loadDedicatedAwards() {
   const status = document.getElementById("awards-status");
   const list = document.getElementById("awards-list");
@@ -2544,7 +2557,7 @@ async function loadDedicatedAwards() {
       return {
         collection,
         html: '<article class="award-card' + (collection ? ' award-card--collection' : '') + '" data-award="' + escapeHtml(award.key) + '">' +
-          '<h2 class="award-heading">' + escapeHtml(award.label) + '</h2><p class="award-description">' + escapeHtml(award.description) + '</p>' +
+          '<h2 class="award-heading">' + escapeHtml(award.label) + '</h2><p class="award-description">' + escapeHtml(DEDICATED_AWARD_DESCRIPTIONS[award.key] || award.description) + '</p>' +
           '<div class="award-winners">' + awardPosterGallery(award, winners, available, collection) + '</div></article>'
       };
     });
