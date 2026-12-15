@@ -20,3 +20,5 @@ Regular awards are equal-sized poster-led tiles with direct episode links, no de
 About & Contact, Listen and Awards use a shared `.inner-page` shell and `.inner-page-heading` with left-aligned serif titles, cream text, thin bronze divider, 900px max width and consistent tile padding and section spacing. Rules live in `assets/css/inner-pages.css`, scoped to these pages. Keep the existing content, player, contact actions and Awards 2-column grid with full-width Fixed It collection. Do not change the leaderboard.
 
 About Us and Contact are combined at `/pages/contact.html`. Keep the old About URL as a compatibility redirect; the main navigation and sitemap should not duplicate it. Podcast platform buttons remain on Listen.
+
+Contact uses unframed circular host icons and a latest playable episode tile at the bottom, selected from released rewrites only. Keep this feature off the leaderboard. Avoid em dashes in Contact copy.
