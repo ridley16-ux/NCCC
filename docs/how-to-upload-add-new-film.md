@@ -320,3 +320,7 @@ Open `index.html` (or local site root) and verify:
 ## Bhav voting setup
 
 Deploy the updated `supabase/functions/cast_vote/index.ts` before enabling voting for Bhav. Register each `bhav-<slug>` as a distinct active `film_catalog` row with its actual `kev_percent` score (legacy column name). Check any database ID constraints and aggregate views for hard-coded writer prefixes. Do not rename existing film IDs. No sample film should be activated before its real episode is ready.
+
+## SEO publishing (required)
+
+After updating the manifest and transcripts, run `node scripts/generate-sitemap.js` and commit all generated changes (including `films/`, `seo-generated-*.html`, `assets/data/seo-routes.json` and `sitemap.xml`) with the episode launch. Run again at release time if an episode was staged before publication. Do not manually add future or placeholder films to the sitemap. The static transcript pages use GitHub Pages’ existing Jekyll build.

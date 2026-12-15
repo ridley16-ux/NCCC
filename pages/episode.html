@@ -41,10 +41,10 @@
           ? " [Kev’s Version]"
           : (ownerFromId === "rob" ? " [Rob’s Version]" : "");
         const displayTitle = `${titleFromId}${ownerSuffix}`;
-        document.title = `${displayTitle} – ${ownerFromId === "bhav" ? "Bhav" : ownerFromId === "kev" ? "Kev" : "Rob"} Rewrites the Plot | No Context Cinema Club`;
+        document.title = `${displayTitle} | No Context Cinema Club`;
         const desc = document.querySelector('meta[name="description"]');
         if (desc) {
-          desc.setAttribute("content", `${ownerFromId === "bhav" ? "Bhav" : ownerFromId === "kev" ? "Kev" : "Rob"} rewrites ${displayTitle} on No Context Cinema Club.`);
+          desc.setAttribute("content", `${displayTitle} on No Context Cinema Club.`);
         }
       }
     }
@@ -1051,14 +1051,14 @@ async function fetchListenerVotesForFilms(films = []) {
 function updateEpisodeMeta(film) {
   const filmTitle = (getFilmDisplayTitle(film) || film?.title || "").trim();
   document.title = filmTitle
-    ? `${filmTitle} – ${film.owner === "bhav" ? "Bhav" : film.owner === "kev" ? "Kev" : "Rob"} Rewrites the Plot | No Context Cinema Club`
+    ? `${filmTitle} | No Context Cinema Club`
     : "Episode | No Context Cinema Club";
 
   const descriptionEl = document.querySelector('meta[name="description"]');
   if (descriptionEl) {
     const fallback = "Listen to No Context Cinema Club episodes directly on-site.";
     const generated = filmTitle
-      ? `${film.owner === "bhav" ? "Bhav" : film.owner === "kev" ? "Kev" : "Rob"} rewrites ${filmTitle} on No Context Cinema Club.`
+      ? String(film.summary || filmTitle).slice(0,155)
       : fallback;
     descriptionEl.setAttribute("content", generated);
   }
@@ -1092,6 +1092,7 @@ function renderEpisode(film) {
 
   renderPlayer(film);
   renderEpisodeScores(film);
+  fetch("/assets/data/seo-routes.json").then(r=>r.ok?r.json():{}).then(routes=>{const path=routes[film.id];if(!path||!path.startsWith("/films/"))return;const canonical=document.getElementById("episode-canonical");if(canonical)canonical.href=new URL(path,location.origin).href;const link=document.createElement("a");link.href=path;link.textContent="Read the film plot and episode details";link.className="back-link";const section=document.createElement("p");section.append(link);document.getElementById("episode-root")?.append(section);}).catch(()=>{});
 }
 
 function renderEpisodeScores(film) {
