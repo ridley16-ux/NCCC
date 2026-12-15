@@ -132,3 +132,8 @@ body :is(a,button,input,select,summary,[tabindex]):focus-visible {outline:2px so
 @media(prefers-reduced-motion:reduce) {
   body :is(.button,.btn,.nav-links a,.showdown-choice) {transition:none}
 }
+
+/* Revised award badges, shared with the leaderboard. */
+body .rosette--box-office-hit {background:#80501f}
+body .rosette--box-office-bomb {background:#743b36}
+body .rosette--critically-panned {background:#624a70}
