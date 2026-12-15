@@ -324,3 +324,16 @@ Deploy the updated `supabase/functions/cast_vote/index.ts` before enabling votin
 ## SEO publishing (required)
 
 After updating the manifest and transcripts, run `node scripts/generate-sitemap.js` and commit all generated changes (including `films/`, `seo-generated-*.html`, `assets/data/seo-routes.json` and `sitemap.xml`) with the episode launch. Run again at release time if an episode was staged before publication. Do not manually add future or placeholder films to the sitemap. The static transcript pages use GitHub Pages’ existing Jekyll build.
+
+## Films Reimagined discovery feed
+
+The story-first feed at `/films/` is generated from `assets/data/reimagined.json` keyed by the exact rewrite film ID. For a new released rewrite, create one record containing:
+
+- `headline`: a specific film-focused hook; `genre`: the genre of the rewrite; `hook`: a short stand-alone pitch.
+- Optional `intro`: an array of spoiler-free paragraphs. Otherwise the film's existing summary is used.
+- `cast`: an array of objects with `name` and `role`. Use only casting confirmed by the transcript. For licensed Commons portraits supply the exact file name (`file`), photographer (`credit`) and Creative Commons license path (`license`, e.g. `by-sa/3.0`). Never guess an image or credit. If no verified photo exists, omit these fields.
+- `sections`: an array of headings and paragraph arrays, accurately adapting the full plot including the ending from the finished transcript. Preserve the film's actual story; do not invent scenes, casting, or scores.
+
+The film poster and three scores are read from the canonical film JSON. The generator crops existing rewrite artwork to the cinematic aspect ratio, uses the published date for feed order, provides the spoiler toggle, and links to the corresponding episode. Only active, released, non-placeholder films with an editorial record appear in the feature feed; the complete film archive stays accessible beneath it. Do not add an editorial record for American Psycho until approved.
+
+After the manifest, transcript and feature are ready, run `node scripts/generate-sitemap.js`, commit the data and generated pages together, and verify feed and feature links, cast credits, spoiler expansion, actual scores and episode link. Do not change leaderboard or voting data for this feed.
