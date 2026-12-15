@@ -1,680 +1,210 @@
-(() => {
-  const SUPABASE_URL = "https://johklrouorflqfmzpiaw.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvaGtscm91b3JmbHFmbXpwaWF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk5NzgzNDQsImV4cCI6MjA4NTU1NDM0NH0.28kgIYh_BW-Ok2EHtxvm0NZM4e_0k2HzSFN0bkj9NPw";
-  const MANIFEST_URL = "/assets/data/films/manifest.json";
-
-  const supabase = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-
-  const tableBody = document.getElementById("ops-table-body");
-  const stateEl = document.getElementById("ops-state");
-  const refreshedAtEl = document.getElementById("ops-refreshed-at");
-  const refreshButton = document.getElementById("ops-refresh");
-  const copyLinkButton = document.getElementById("ops-copy-link");
-  const voterStateEl = document.getElementById("ops-voter-state");
-  const voterTableBody = document.getElementById("ops-voter-table-body");
-  const voterKpisEl = document.getElementById("ops-voter-kpis");
-  const analysisStateEl = document.getElementById("ops-analysis-state");
-  const analysisTableBody = document.getElementById("ops-analysis-table-body");
-  const dateFromInput = document.getElementById("ops-date-from");
-  const dateToInput = document.getElementById("ops-date-to");
-  const groupBySelect = document.getElementById("ops-group-by");
-  const weeklyStateEl = document.getElementById("ops-weekly-state");
-  const weeklyKpisEl = document.getElementById("ops-weekly-kpis");
-  const weeklyTableBody = document.getElementById("ops-weekly-table-body");
-
-  let votesTrendChart30Instance = null;
-  let metadataById = new Map();
-  let dailyRows = [];
-
-  function fmtRelative(timestamp) {
-    if (!timestamp) return "—";
-    const date = new Date(timestamp);
-    if (Number.isNaN(date.getTime())) return "—";
-    return formatRelativeTime(date.getTime() - Date.now());
-  }
-
-  function fmtDateOnly(value) {
-    if (!value) return "Date unknown";
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return "Date unknown";
-    return date.toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric"
-    });
-  }
-
-  function formatRelativeTime(ms) {
-    const seconds = Math.round(ms / 1000);
-    const abs = Math.abs(seconds);
-    if (abs < 60) return rtf.format(seconds, "second");
-    if (abs < 3600) return rtf.format(Math.round(seconds / 60), "minute");
-    if (abs < 86400) return rtf.format(Math.round(seconds / 3600), "hour");
-    return rtf.format(Math.round(seconds / 86400), "day");
-  }
-
-  function toDateKey(date) {
-    return date.toISOString().slice(0, 10);
-  }
-
-  function startOfDayLocal(date) {
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  }
-
-  function addDays(date, days) {
-    const d = new Date(date);
-    d.setDate(d.getDate() + days);
-    return d;
-  }
-
-  function startOfWeekSaturday(date) {
-    const day = date.getDay();
-    const delta = (day + 1) % 7;
-    return addDays(startOfDayLocal(date), -delta);
-  }
-
-  function endOfWeekFriday(date) {
-    return addDays(startOfWeekSaturday(date), 6);
-  }
-
-  function startOfMonth(date) {
-    return new Date(date.getFullYear(), date.getMonth(), 1);
-  }
-
-  function parseDay(dayString) {
-    const date = new Date(`${dayString}T00:00:00`);
-    if (Number.isNaN(date.getTime())) return null;
-    return startOfDayLocal(date);
-  }
-
-  function getDayRangeFromInputs() {
-    const now = startOfDayLocal(new Date());
-    const defaultTo = now;
-    const defaultFrom = addDays(defaultTo, -29);
-
-    const from = dateFromInput?.value ? parseDay(dateFromInput.value) : defaultFrom;
-    const to = dateToInput?.value ? parseDay(dateToInput.value) : defaultTo;
-
-    if (!from || !to) {
-      return { from: defaultFrom, to: defaultTo };
-    }
-
-    if (from <= to) return { from, to };
-    return { from: to, to: from };
-  }
-
-  function scoreColorClass(changeValue) {
-    if (changeValue == null || Number.isNaN(changeValue)) return "ops-change-neutral";
-    if (changeValue > 0) return "ops-change-good";
-    if (changeValue < 0) return "ops-change-bad";
-    return "ops-change-neutral";
-  }
-
-  function formatPercent(value) {
-    if (value == null || Number.isNaN(value)) return "—";
-    return `${value > 0 ? "+" : ""}${value.toFixed(1)}%`;
-  }
-
-  function formatDelta(value) {
-    if (value == null || Number.isNaN(value)) return "—";
-    return `${value > 0 ? "+" : ""}${value.toFixed(2)}`;
-  }
-
-  function releaseLabel(meta) {
-    if (!meta) return "";
-    const date = fmtDateOnly(meta.podcastDate);
-    return `${meta.title || "Unknown"} (${date})`;
-  }
-
-  function buildReleaseBuckets(groupBy, from, to) {
-    const buckets = new Map();
-
-    metadataById.forEach((meta) => {
-      if (!meta?.podcastDate) return;
-      const releaseDate = parseDay(meta.podcastDate);
-      if (!releaseDate) return;
-      if (releaseDate < from || releaseDate > to) return;
-
-      let key;
-      if (groupBy === "monthly") {
-        key = toDateKey(startOfMonth(releaseDate));
-      } else if (groupBy === "weekly") {
-        key = toDateKey(startOfWeekSaturday(releaseDate));
-      } else {
-        key = toDateKey(releaseDate);
-      }
-
-      const current = buckets.get(key) || [];
-      current.push(releaseLabel(meta));
-      buckets.set(key, current);
-    });
-
-    return buckets;
-  }
-
-  function aggregateTimelineRows(rows, groupBy, from, to) {
-    const grouped = new Map();
-
-    rows.forEach((row) => {
-      const day = parseDay(row.day);
-      if (!day || day < from || day > to) return;
-
-      let keyDate;
-      let label;
-      if (groupBy === "monthly") {
-        keyDate = startOfMonth(day);
-        label = keyDate.toLocaleDateString(undefined, { year: "numeric", month: "short" });
-      } else if (groupBy === "weekly") {
-        const weekStart = startOfWeekSaturday(day);
-        const weekEnd = endOfWeekFriday(day);
-        keyDate = weekStart;
-        label = `${fmtDateOnly(weekStart)} to ${fmtDateOnly(weekEnd)}`;
-      } else {
-        keyDate = day;
-        label = fmtDateOnly(day);
-      }
-
-      const key = toDateKey(keyDate);
-      const current = grouped.get(key) || {
-        key,
-        keyDate,
-        label,
-        votes: 0,
-        rawScoreTotal: 0
-      };
-
-      const votes = Number(row.votes) || 0;
-      const avgRating = Number(row.avg_rating);
-      const raw = Number.isFinite(avgRating) ? avgRating * votes : 0;
-
-      current.votes += votes;
-      current.rawScoreTotal += raw;
-      grouped.set(key, current);
-    });
-
-    return [...grouped.values()]
-      .sort((a, b) => a.keyDate - b.keyDate)
-      .map((item) => ({
-        ...item,
-        averageScore: item.votes > 0 ? item.rawScoreTotal / item.votes : null
-      }));
-  }
-
-  function applyTimelineAnalysis() {
-    if (!analysisStateEl || !analysisTableBody) return;
-
-    const { from, to } = getDayRangeFromInputs();
-    const groupBy = groupBySelect?.value || "daily";
-
-    const aggregated = aggregateTimelineRows(dailyRows, groupBy, from, to);
-    const releaseBuckets = buildReleaseBuckets(groupBy, from, to);
-
-    if (!aggregated.length) {
-      analysisStateEl.className = "ops-empty";
-      analysisStateEl.textContent = "No timeline data found for selected range.";
-      analysisTableBody.innerHTML = "";
-      return;
-    }
-
-    analysisStateEl.className = "";
-    analysisStateEl.textContent = "";
-    analysisTableBody.innerHTML = "";
-
-    aggregated.forEach((row) => {
-      const releases = releaseBuckets.get(row.key) || [];
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>${row.label}</td>
-        <td>${releases.length ? releases.join("<br />") : "—"}</td>
-        <td>${row.votes.toLocaleString()}</td>
-        <td>${row.rawScoreTotal.toFixed(2)}</td>
-        <td>${row.averageScore == null ? "—" : row.averageScore.toFixed(2)}</td>
-      `;
-      analysisTableBody.appendChild(tr);
-    });
-  }
-
-  function calculateWeeklyStats(referenceDate) {
-    const currentWeekEnd = addDays(startOfWeekSaturday(referenceDate), -1);
-    const currentWeekStart = addDays(currentWeekEnd, -6);
-
-    const statsForRange = (fromDate, toDate) => {
-      let votes = 0;
-      let rawScoreTotal = 0;
-      let dayCount = 0;
-
-      dailyRows.forEach((row) => {
-        const day = parseDay(row.day);
-        if (!day || day < fromDate || day > toDate) return;
-        dayCount += 1;
-        const rowVotes = Number(row.votes) || 0;
-        const avgRating = Number(row.avg_rating);
-        votes += rowVotes;
-        rawScoreTotal += Number.isFinite(avgRating) ? rowVotes * avgRating : 0;
-      });
-
-      return {
-        votes,
-        rawScoreTotal,
-        averageScore: votes > 0 ? rawScoreTotal / votes : null,
-        hasData: dayCount > 0
-      };
-    };
-
-    const current = statsForRange(currentWeekStart, currentWeekEnd);
-
-    const prevWeekEnd = addDays(currentWeekStart, -1);
-    const prevWeekStart = addDays(prevWeekEnd, -6);
-    const previous = statsForRange(prevWeekStart, prevWeekEnd);
-
-    const avgRanges = [0, 1, 2, 3].map((offset) => {
-      const end = addDays(currentWeekStart, -1 - (offset * 7));
-      const start = addDays(end, -6);
-      return statsForRange(start, end);
-    });
-
-    const fourWeekAverage = {
-      votes: avgRanges.reduce((sum, item) => sum + item.votes, 0) / 4,
-      rawScoreTotal: avgRanges.reduce((sum, item) => sum + item.rawScoreTotal, 0) / 4,
-      averageScore: (() => {
-        const totalVotes = avgRanges.reduce((sum, item) => sum + item.votes, 0);
-        const totalRaw = avgRanges.reduce((sum, item) => sum + item.rawScoreTotal, 0);
-        return totalVotes > 0 ? totalRaw / totalVotes : null;
-      })(),
-      hasData: avgRanges.some((item) => item.hasData)
-    };
-
-    return {
-      label: `${fmtDateOnly(currentWeekStart)} to ${fmtDateOnly(currentWeekEnd)}`,
-      current,
-      previous,
-      fourWeekAverage
-    };
-  }
-
-  function calcComparison(current, baseline, baselineAvailable) {
-    if (!baselineAvailable || baseline == null || Number.isNaN(baseline)) {
-      return { abs: null, percent: null };
-    }
-
-    const abs = current - baseline;
-    if (baseline === 0) {
-      return { abs, percent: null };
-    }
-
-    return {
-      abs,
-      percent: (abs / baseline) * 100
-    };
-  }
-
-  function weeklyComparisonRows(snapshot) {
-    const metrics = [
-      { key: "votes", label: "Votes" },
-      { key: "rawScoreTotal", label: "Raw score total" },
-      { key: "averageScore", label: "Average score" }
-    ];
-
-    const rows = [];
-
-    [
-      { label: "vs previous week", baseline: snapshot.previous },
-      { label: "vs 4-week avg", baseline: snapshot.fourWeekAverage }
-    ].forEach((comparison) => {
-      metrics.forEach((metric) => {
-        const currentValue = snapshot.current[metric.key];
-        const baselineValue = comparison.baseline[metric.key];
-        const change = calcComparison(currentValue ?? 0, baselineValue, comparison.baseline.hasData);
-
-        rows.push({
-          comparison: comparison.label,
-          metric: metric.label,
-          current: currentValue,
-          baseline: baselineValue,
-          baselineAvailable: comparison.baseline.hasData,
-          abs: change.abs,
-          percent: change.percent
-        });
-      });
-    });
-
-    return rows;
-  }
-
-  function formatMetricValue(metric, value, available = true) {
-    if (!available) return "—";
-    if (value == null || Number.isNaN(value)) return "—";
-    if (metric === "Average score") return Number(value).toFixed(2);
-    return Number(value).toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1");
-  }
-
-  function renderWeeklySnapshot() {
-    if (!weeklyStateEl || !weeklyTableBody || !weeklyKpisEl) return;
-
-    const snapshot = calculateWeeklyStats(startOfDayLocal(new Date()));
-    const noCurrentWeekData = !snapshot.current.hasData;
-
-    weeklyKpisEl.hidden = false;
-    weeklyKpisEl.innerHTML = `
-      <div class="ops-kpi-card">
-        <span class="ops-kpi-label">Week</span>
-        <span class="ops-kpi-value">${snapshot.label}</span>
-      </div>
-      <div class="ops-kpi-card">
-        <span class="ops-kpi-label">Votes</span>
-        <span class="ops-kpi-value">${snapshot.current.votes.toLocaleString()}</span>
-      </div>
-      <div class="ops-kpi-card">
-        <span class="ops-kpi-label">Raw score total</span>
-        <span class="ops-kpi-value">${snapshot.current.rawScoreTotal.toFixed(2)}</span>
-      </div>
-      <div class="ops-kpi-card">
-        <span class="ops-kpi-label">Average score</span>
-        <span class="ops-kpi-value">${snapshot.current.averageScore == null ? "—" : snapshot.current.averageScore.toFixed(2)}</span>
-      </div>
-    `;
-
-    weeklyTableBody.innerHTML = "";
-    const rows = weeklyComparisonRows(snapshot);
-
-    rows.forEach((row) => {
-      const absClass = scoreColorClass(row.abs);
-      const pctClass = scoreColorClass(row.percent);
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>${row.comparison}</td>
-        <td>${row.metric}</td>
-        <td>${formatMetricValue(row.metric, row.current)}</td>
-        <td>${formatMetricValue(row.metric, row.baseline, row.baselineAvailable)}</td>
-        <td class="${absClass}">${formatDelta(row.abs)}</td>
-        <td class="${pctClass}">${formatPercent(row.percent)}</td>
-      `;
-      weeklyTableBody.appendChild(tr);
-    });
-
-    if (noCurrentWeekData) {
-      weeklyStateEl.className = "ops-empty";
-      weeklyStateEl.textContent = "No data available for the last full Saturday–Friday week.";
-    } else {
-      weeklyStateEl.className = "";
-      weeklyStateEl.textContent = "";
-    }
-  }
-
-  async function loadMetadataFromManifest() {
-    const manifestRes = await fetch(MANIFEST_URL, { cache: "no-store" });
-    if (!manifestRes.ok) return new Map();
-    const manifest = await manifestRes.json();
-    const filmEntries = Array.isArray(manifest.films) ? manifest.films : [];
-
-    const paths = filmEntries.filter((entry) => entry?.path).map((entry) => entry.path);
-    const films = await Promise.all(paths.map(async (path) => {
-      try {
-        const res = await fetch(path, { cache: "no-store" });
-        if (!res.ok) return null;
-        return await res.json();
-      } catch (_error) {
-        return null;
-      }
-    }));
-
-    const byId = new Map();
-    films.forEach((film) => {
-      if (!film?.id) return;
-      byId.set(film.id, {
-        title: film.title || film.id,
-        podcastDate: film.podcastDate || film.podcasted_at || null,
-        versionLabel: film.owner === "bhav" || /^bhav-/i.test(film.id) ? "Bhav’s Version" : film.owner === "kev" || /^kev-/i.test(film.id) ? "Kev’s Version" : film.rob ? "Rob’s Version" : ""
-      });
-    });
-    return byId;
-  }
-
-  async function loadOpsTotals() {
-    const grid = document.getElementById("opsKpiGrid");
-    const meta = document.getElementById("opsKpiMeta");
-    if (!grid || !meta || !supabase) return;
-
-    grid.innerHTML = "Loading totals…";
-    meta.textContent = "";
-
-    const { data, error } = await supabase
-      .from("ops_vote_totals")
-      .select("*")
-      .limit(1)
-      .single();
-
-    if (error) {
-      console.error("Could not load ops totals:", error);
-      grid.innerHTML = "Could not load totals.";
-      return;
-    }
-
-    const lastVote = data.last_vote_at ? new Date(data.last_vote_at) : null;
-    const now = new Date();
-    const lastVoteRel = lastVote ? formatRelativeTime(lastVote - now) : "—";
-
-    const kpis = [
-      { label: "Total votes", value: data.total_votes },
-      { label: "Votes today", value: data.votes_today },
-      { label: "Votes (24h)", value: data.votes_24h },
-      { label: "Votes (7d)", value: data.votes_7d },
-      { label: "Unique voters", value: data.unique_voters },
-      { label: "Votes / voter", value: data.votes_per_voter }
-    ];
-
-    grid.innerHTML = kpis.map((k) => `
-      <div class="ops-kpi-item">
-        <div class="ops-kpi-label">${k.label}</div>
-        <div class="ops-kpi-value">${k.value ?? "—"}</div>
-      </div>
-    `).join("");
-
-    meta.textContent = `Last vote: ${lastVoteRel}`;
-  }
-
-  async function loadVotesTrend30() {
-    const canvas = document.getElementById("votesTrendChart30");
-    if (!canvas || !supabase || typeof window.Chart === "undefined") return;
-
-    const { data, error } = await supabase
-      .from("ops_votes_by_day_30")
-      .select("day,votes,unique_voters,avg_rating")
-      .order("day", { ascending: true });
-
-    if (error) {
-      console.error("Daily trend load error:", error);
-      return;
-    }
-
-    dailyRows = data || [];
-
-    if (dateFromInput && dateToInput && !dateFromInput.value && !dateToInput.value) {
-      const now = startOfDayLocal(new Date());
-      dateToInput.value = toDateKey(now);
-      dateFromInput.value = toDateKey(addDays(now, -29));
-    }
-
-    applyTimelineAnalysis();
-    renderWeeklySnapshot();
-
-    const labels = data.map((r) => r.day);
-    const votes = data.map((r) => r.votes);
-    const ctx = canvas.getContext("2d");
-
-    if (votesTrendChart30Instance) votesTrendChart30Instance.destroy();
-
-    votesTrendChart30Instance = new window.Chart(ctx, {
-      type: "line",
-      data: {
-        labels,
-        datasets: [{
-          label: "Votes per day",
-          data: votes,
-          tension: 0.35,
-          fill: true
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: { legend: { display: false } },
-        scales: {
-          x: { grid: { color: "#222" }, ticks: { color: "#aaa" } },
-          y: { beginAtZero: true, grid: { color: "#222" }, ticks: { color: "#aaa" } }
-        }
-      }
-    });
-  }
-
-  async function loadFilmSummary() {
-    if (!stateEl || !tableBody || !supabase) return;
-    stateEl.className = "ops-loading";
-    stateEl.textContent = "Loading vote health metrics…";
-    tableBody.innerHTML = "";
-
-    const [
-      { data: rows, error },
-      metadata
-    ] = await Promise.all([
-      supabase
-        .from("ops_film_vote_summary")
-        .select("film_id,votes_total,last_vote_at,votes_last_24h,avg_rating")
-        .order("last_vote_at", { ascending: false }),
-      loadMetadataFromManifest()
-    ]);
-
-    metadataById = metadata;
-
-    if (error) {
-      stateEl.className = "ops-error";
-      stateEl.textContent = `Could not load vote summary: ${error.message}`;
-      return;
-    }
-
-    if (!rows?.length) {
-      stateEl.className = "ops-empty";
-      stateEl.textContent = "No aggregated vote data found.";
-      return;
-    }
-
-    stateEl.className = "";
-    stateEl.textContent = "";
-
-    rows.forEach((row) => {
-      const meta = metadata.get(row.film_id) || {};
-      const votes = Number(row.votes_total || 0);
-      const averageScore = Number(row.avg_rating);
-      const rawScoreTotal = Number.isFinite(averageScore) ? averageScore * votes : 0;
-
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>
-          <span class="ops-film-title">${meta.title || row.film_id}</span>
-          <span class="ops-film-date">Podcasted: ${fmtDateOnly(meta.podcastDate)}</span>
-        </td>
-        <td>${votes.toLocaleString()}</td>
-        <td>${rawScoreTotal.toFixed(2)}</td>
-        <td>${fmtRelative(row.last_vote_at)}</td>
-        <td>${Number(row.votes_last_24h || 0).toLocaleString()}</td>
-        <td>${Number.isFinite(averageScore) ? averageScore.toFixed(2) : "—"}</td>
-      `;
-      tableBody.appendChild(tr);
-    });
-
-    applyTimelineAnalysis();
-  }
-
-  async function loadVoterDistribution() {
-    if (!voterStateEl || !voterTableBody || !voterKpisEl || !supabase) return;
-    voterStateEl.className = "ops-loading";
-    voterStateEl.textContent = "Loading voter engagement…";
-    voterKpisEl.hidden = true;
-    voterTableBody.innerHTML = "";
-
-    const { data, error } = await supabase
-      .from("ops_voter_film_count_distribution")
-      .select("films_voted,voters")
-      .order("films_voted", { ascending: true });
-
-    if (error) {
-      voterStateEl.className = "ops-error";
-      voterStateEl.textContent = `Could not load voter engagement: ${error.message}`;
-      return;
-    }
-
-    if (!data?.length) {
-      voterStateEl.className = "ops-empty";
-      voterStateEl.textContent = "No voter engagement data found.";
-      return;
-    }
-
-    const totalVoters = data.reduce((sum, row) => sum + (Number(row.voters) || 0), 0);
-    const votersWith3Plus = data
-      .filter((row) => Number(row.films_voted) >= 3)
-      .reduce((sum, row) => sum + (Number(row.voters) || 0), 0);
-
-    voterKpisEl.innerHTML = `
-      <div class="ops-kpi-card">
-        <span class="ops-kpi-label">Total voters</span>
-        <span class="ops-kpi-value">${totalVoters.toLocaleString()}</span>
-      </div>
-      <div class="ops-kpi-card">
-        <span class="ops-kpi-label">Voters with 3+ films</span>
-        <span class="ops-kpi-value">${votersWith3Plus.toLocaleString()}</span>
-      </div>
-    `;
-    voterKpisEl.hidden = false;
-
-    voterStateEl.className = "";
-    voterStateEl.textContent = "";
-    data.forEach((row) => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>${Number(row.films_voted || 0).toLocaleString()}</td>
-        <td>${Number(row.voters || 0).toLocaleString()}</td>
-      `;
-      voterTableBody.appendChild(tr);
-    });
-  }
-
-  async function refreshAll() {
-    if (!supabase) {
-      stateEl.textContent = "Supabase client is unavailable on this page.";
-      stateEl.className = "ops-error";
-      return;
-    }
-
-    await loadOpsTotals();
-    await loadVotesTrend30();
-    await loadFilmSummary();
-    await loadVoterDistribution();
-    if (refreshedAtEl) refreshedAtEl.textContent = new Date().toLocaleString();
-  }
-
-  refreshButton?.addEventListener("click", () => {
-    refreshAll();
-  });
-
-  dateFromInput?.addEventListener("change", applyTimelineAnalysis);
-  dateToInput?.addEventListener("change", applyTimelineAnalysis);
-  groupBySelect?.addEventListener("change", applyTimelineAnalysis);
-
-  copyLinkButton?.addEventListener("click", async () => {
-    const url = window.location.href;
-    try {
-      await navigator.clipboard.writeText(url);
-      copyLinkButton.textContent = "Copied";
-      window.setTimeout(() => {
-        copyLinkButton.textContent = "Copy link";
-      }, 1400);
-    } catch (_error) {
-      copyLinkButton.textContent = "Copy failed";
-      window.setTimeout(() => {
-        copyLinkButton.textContent = "Copy link";
-      }, 1400);
-    }
-  });
-
-  refreshAll();
-})();
+import {loadFilmsData} from "/assets/js/films-data.js";
+import {num,count,ratio,showdown,engagement,ratingCounts,rawScore,dayKey,shiftDay,saturday,rangeStats,lastFullWeek,mergeFilmRows} from "./opsMetrics.js?v=20261215-2";
+
+const dbUrl = "https://johklrouorflqfmzpiaw.supabase.co";
+const anonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvaGtscm91b3JmbHFmbXpwaWF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk5NzgzNDQsImV4cCI6MjA4NTU1NDM0NH0.28kgIYh_BW-Ok2EHtxvm0NZM4e_0k2HzSFN0bkj9NPw";
+const db=window.supabase?.createClient(dbUrl,anonKey);
+const el=id=>document.getElementById(id);
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const fmt=x=>num(x)===null?"—":Number(x).toLocaleString("en-GB",{maximumFractionDigits:2});
+const score=x=>num(x)===null?"—":Number(x).toFixed(2);
+const pct=x=>x===null?"—":Math.round(x*100)+"%";
+const dateFormat=new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+const relFormat=new Intl.RelativeTimeFormat("en-GB",{numeric:"auto"});
+const dLabel=x=>x&&Number.isFinite(Date.parse(x))?dateFormat.format(new Date(x)):"—";
+function relative(x){if(!x||!Number.isFinite(Date.parse(x)))return "—";const m=Math.round((Date.parse(x)-Date.now())/60000);return Math.abs(m)<60?relFormat.format(m,"minute"):Math.abs(m)<1440?relFormat.format(Math.round(m/60),"hour"):relFormat.format(Math.round(m/1440),"day");}
+const writer=x=>({rob:"Rob",kev:"Kev",bhav:"Bhav",other:"Other / legacy"}[x]||"Other");
+const fName=f=>f?f.title+(f.owner!=="other"?" · "+writer(f.owner):""):"—";
+const state={totals:null,daily:null,films:null,filmMeta:null,engagement:null,range:30,chart:null,showdown:null,refreshing:false,showdownRequest:0,expanded:new Set()};
+const safeStorage=(method,key,val)=>{try{return window.sessionStorage[method](key,val)}catch{return null}};
+const accessKey="nccc_ops_showdown_access_v1";
+let accessCode=safeStorage("getItem",accessKey)||"";
+const setStatus=(id,message,isError=false)=>{const node=el(id);node.textContent=message;node.className=isError?"ops-error":"ops-muted";node.hidden=!message};
+const kpi=(label,value,note="")=>`<div class="ops-kpi-item"><span class="ops-kpi-label">${esc(label)}</span><strong class="ops-kpi-value">${esc(value)}</strong>${note?`<span class="ops-kpi-note">${esc(note)}</span>`:""}</div>`;
+const insight=(label,value,detail)=>`<div class="ops-insight"><p class="ops-eyebrow">${esc(label)}</p><strong>${esc(value)}</strong><p>${esc(detail)}</p></div>`;
+const select=async(view,columns,order)=>{if(!db)throw Error("Voting service unavailable");let q=db.from(view).select(columns);if(order)q=q.order(order,{ascending:true});const {data,error}=await q;if(error)throw Error(error.message);return data;};
+
+function renderTotals(){
+ const grid=el("opsKpiGrid");const t=state.totals;
+ if(!t){grid.innerHTML='<p class="ops-error">Voting totals unavailable.</p>';el("opsKpiMeta").textContent="";return}
+ grid.innerHTML=[kpi("All-time ratings",fmt(t.total_votes),"Total film rating votes"),kpi("Unique voters",fmt(t.unique_voters),"Tracked visitor/device IDs"),kpi("Last 7 days",fmt(t.votes_7d),"Rolling seven days"),kpi("Today",fmt(t.votes_today),fmt(t.votes_24h)+" in the last 24h"),kpi("Ratings per voter",fmt(t.votes_per_voter),"All-time average"),kpi("Last rating",relative(t.last_vote_at),dLabel(t.last_vote_at))].join("");
+ el("opsKpiMeta").textContent="Does not include American Psycho head-to-head ballots.";
+}
+function renderShowdown(data){
+ state.showdown=showdown(data.rob,data.bhav);const s=state.showdown;
+ el("ops-rob-votes").textContent=fmt(s.rob);el("ops-bhav-votes").textContent=fmt(s.bhav);
+ el("ops-rob-share").textContent=s.robPct===null?"—":s.robPct+"%";
+ el("ops-bhav-share").textContent=s.bhavPct===null?"—":s.bhavPct+"%";
+ el("ops-rob-bar").style.width=(s.robPct??0)+"%";el("ops-bhav-bar").style.width=(s.bhavPct??0)+"%";
+ el("ops-split-track").setAttribute("aria-label",s.total?`Rob ${s.robPct}%, Bhav ${s.bhavPct}%`:"No head-to-head votes yet");
+ el("ops-showdown-verdict").textContent=s.total===0?"No showdown ballots yet":s.leader?`${s.leader} leads by ${s.lead} ${s.lead===1?"vote":"votes"} · ${fmt(s.total)} total ballots`:`Tied · ${fmt(s.total)} total ballots`;
+ el("ops-showdown-result").hidden=false;el("ops-showdown-access").hidden=true;el("ops-lock-showdown").hidden=!accessCode;
+ setStatus("ops-showdown-state","");
+}
+function hideShowdown(message,showAccess=true){
+ state.showdown=null;el("ops-showdown-result").hidden=true;el("ops-showdown-access").hidden=!showAccess;el("ops-lock-showdown").hidden=true;setStatus("ops-showdown-state",message);
+}
+async function edgeRequest(name,body){
+ const r=await fetch(dbUrl+"/functions/v1/"+name,{method:"POST",headers:{"Content-Type":"application/json",apikey:anonKey,Authorization:"Bearer "+anonKey},body:JSON.stringify(body),cache:"no-store"});
+ const data=await r.json().catch(()=>({}));
+ if(!r.ok){const err=Error("Score unavailable");err.status=r.status;throw err}return data;
+}
+async function refreshShowdown({code=accessCode}={}){
+ const ticket=++state.showdownRequest;
+ if(code){
+   setStatus("ops-showdown-state","Checking live head-to-head votes…");
+   try {
+     const data=await edgeRequest("ops_showdown_summary",{code});
+     if(ticket!==state.showdownRequest)return;
+     accessCode=code;safeStorage("setItem",accessKey,code);el("ops-access-code").value="";renderShowdown(data);return;
+   } catch(error) {
+     if(ticket!==state.showdownRequest)return;
+     if(error.status===403||error.status===401){accessCode="";safeStorage("removeItem",accessKey);hideShowdown("Access code not recognised. Try again.");}
+     else hideShowdown("Could not refresh the showdown score. Try again.");
+     return;
+   }
+ }
+ if(ticket===state.showdownRequest)hideShowdown("Enter your private Ops code to reveal the live showdown.");
+}
+function renderRatingComparison(){
+ const box=el("ops-rating-comparison");
+ if(!state.films){box.hidden=true;return}
+ const rows=["rob-american-psycho","bhav-american-psycho"].map(id=>state.films.find(f=>f.film_id===id));
+ if(!rows.every(Boolean)){box.hidden=true;return}
+ box.innerHTML=`<h3>Film ratings, separately</h3><div class="ops-rating-comp-grid">${rows.map(f=>`<div><span>${writer(f.owner)}</span><strong>${score(f.listener)} /10 <small>(${fmt(f.votes)} ratings)</small></strong><span>Host: ${score(f.host)} /10</span></div>`).join("")}</div>`;
+ box.hidden=false;
+}
+
+function renderInsights(){
+ const cards=[];
+ if(state.engagement){
+   const e=state.engagement;
+   cards.push(insight("Repeat voting",pct(e.repeatRate),e.total?`${fmt(e.repeat)} of ${fmt(e.total)} tracked voters rated 2+ films; ${fmt(e.one)} rated only one. Opportunity: encourage a second rating.`:"No tracked voters yet."));
+ }
+ if(state.films){
+   const data=state.films, most=[...data].filter(f=>f.votes>0).sort((a,b)=>b.votes-a.votes||a.title.localeCompare(b.title))[0];
+   const hot=[...data].filter(f=>f.week>0).sort((a,b)=>b.week-a.week||b.recent-a.recent||a.title.localeCompare(b.title))[0];
+   const favourite=[...data].filter(f=>f.votes>=3&&f.listener!==null).sort((a,b)=>b.listener-a.listener||b.votes-a.votes)[0];
+   const gap=[...data].filter(f=>f.votes>=3&&f.gap!==null).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap)||b.votes-a.votes)[0];
+   if(hot)cards.push(insight("Most active · 7 days",fName(hot),`${fmt(hot.week)} film ratings in the last 7 days.`));
+   else cards.push(insight("Most active · 7 days","No recent ratings","No film ratings were recorded in the last seven days."));
+   if(most)cards.push(insight("Most rated · all time",fName(most),`${fmt(most.votes)} film ratings · ${score(most.listener)}/10 listener average.`));
+   if(favourite)cards.push(insight("Highest rated · 3+ votes",fName(favourite),`${score(favourite.listener)}/10 listener average from ${fmt(favourite.votes)} ratings.`));
+   if(gap)cards.push(insight("Biggest host/audience gap · 3+ votes",fName(gap),`Listeners ${gap.gap<0?"rated lower":"rated higher"} by ${Math.abs(gap.gap).toFixed(2)} points · ${score(gap.listener)} vs ${score(gap.host)}/10.`));
+   if(state.filmMeta&&state.filmMeta.length){
+     const released=data.filter(f=>f.released), unrated=released.filter(f=>!f.votes);
+     if(released.length)cards.push(insight("Released rewrite coverage",`${released.length-unrated.length}/${released.length} rated`,unrated.length?`${unrated.length} released rewrites have no ratings yet. Filter by fewest votes to find them.`:"Every released rewrite in the loaded catalogue has a rating."));
+   }
+ }
+ el("ops-insight-grid").innerHTML=cards.join("")||'<p class="ops-muted">Insights unavailable until aggregate data loads.</p>';
+}
+function renderEngagement(){
+ const e=state.engagement;
+ if(!e){setStatus("ops-voter-state","Voter engagement unavailable.",true);el("ops-voter-kpis").hidden=true;el("ops-engagement-bars").innerHTML="";el("ops-voter-table-body").innerHTML="";return}
+ setStatus("ops-voter-state","");el("ops-voter-kpis").hidden=false;
+ el("ops-voter-kpis").innerHTML=kpi("Repeat voting",pct(e.repeatRate))+kpi("3+ films",fmt(e.plus)+" voters");
+ const bars=[["One film",e.one],["Two films",e.two],["Three or more",e.plus]];
+ el("ops-engagement-bars").innerHTML=bars.map(([title,val])=>`<div class="ops-engagement-row"><div><span>${title}</span><strong>${fmt(val)} · ${pct(ratio(val,e.total))}</strong></div><div class="ops-small-track"><span style="width:${e.total?val/e.total*100:0}%"></span></div></div>`).join("");
+}
+function renderTrend(){
+ if(state.chart){state.chart.destroy();state.chart=null}
+ const rows=state.daily;if(!rows){setStatus("ops-trend-state","Daily vote data unavailable.",true);el("ops-chart-container").hidden=true;el("ops-trend-kpis").innerHTML="";el("ops-trend-note").textContent="";return}
+ const subset=rows.slice(-state.range),votes=subset.reduce((s,r)=>s+count(r.votes),0),peak=[...subset].sort((a,b)=>count(b.votes)-count(a.votes))[0];
+ el("ops-trend-kpis").innerHTML=kpi("Ratings in view",fmt(votes))+kpi("Peak day",peak&&count(peak.votes)?fmt(peak.votes)+" ratings":"—",peak&&count(peak.votes)?dLabel(peak.day):"");
+ el("ops-trend-note").textContent="Today may be incomplete. Exact daily figures are in Timeline analysis.";
+ const hasChart=typeof window.Chart==="function"&&subset.length;
+ el("ops-chart-container").hidden=!hasChart;
+ if(!hasChart){setStatus("ops-trend-state","Chart unavailable. Daily figures remain available in Timeline analysis.");return}
+ try{
+ const labels=subset.map(r=>new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(r.day+"T00:00:00Z")));
+ state.chart=new window.Chart(el("votesTrendChart30"),{type:"bar",data:{labels,datasets:[{label:"Film ratings",data:subset.map(r=>count(r.votes)),backgroundColor:subset.map((_,i)=>i===subset.length-1?"#a68a72":"#f28a36"),borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:"#bdb4a6",maxTicksLimit:state.range===7?7:6}},y:{beginAtZero:true,ticks:{color:"#bdb4a6",precision:0},grid:{color:"#39342e"}}}}});
+ setStatus("ops-trend-state","");
+ }catch{el("ops-chart-container").hidden=true;setStatus("ops-trend-state","Chart unavailable; use Timeline analysis.")}
+}
+function renderWeekly(){
+ if(!state.daily||!state.daily.length){setStatus("ops-weekly-state","Weekly data unavailable.",true);el("ops-weekly-kpis").hidden=true;el("ops-week-label").textContent="Last full Saturday–Friday";return}
+ const today=dayKey(new Date()),w=lastFullWeek(state.daily,today);el("ops-week-label").textContent=dLabel(w.from)+" – "+dLabel(w.end);
+ if(!w.current.complete||!w.previous.complete){setStatus("ops-weekly-state","Not enough complete days to compare the last two full weeks.");el("ops-weekly-kpis").hidden=true;return}
+ setStatus("ops-weekly-state","");const diff=w.current.votes-w.previous.votes,change=w.previous.votes?diff/w.previous.votes:null;
+ el("ops-weekly-kpis").innerHTML=kpi("Last full week",fmt(w.current.votes)+" ratings")+kpi("Previous week",fmt(w.previous.votes)+" ratings",dLabel(w.prior)+" – "+dLabel(w.before))+kpi("Week-on-week",`${diff>0?"+":""}${fmt(diff)} ratings`,change!==null?`${change>0?"+":""}${Math.round(change*100)}%`:"Previous week had no ratings")+kpi("Average rating",score(w.current.avg)+(w.current.avg===null?"":" /10"),w.previous.avg!==null?"Previous: "+score(w.previous.avg)+" /10":"No ratings in previous week");
+ el("ops-weekly-kpis").hidden=false;
+}
+function renderTimeline(){
+ const body=el("ops-analysis-table-body"),rows=state.daily;if(!rows||!rows.length){body.innerHTML="";setStatus("ops-analysis-state","Timeline unavailable.",true);return}
+ const first=rows[0].day,last=rows[rows.length-1].day;
+ for(const input of [el("ops-date-from"),el("ops-date-to")]){input.min=first;input.max=last;}
+ if(!el("ops-date-from").value||el("ops-date-from").value<first)el("ops-date-from").value=first;
+ if(!el("ops-date-to").value||el("ops-date-to").value>last)el("ops-date-to").value=last;
+ const from=el("ops-date-from").value,to=el("ops-date-to").value;
+ if(from>to||from<first||to>last){setStatus("ops-analysis-state","Select a valid range within the available 30 days.");body.innerHTML="";return}
+ const group=el("ops-group-by").value, bucket=key=>group==="weekly"?saturday(key):group==="monthly"?key.slice(0,7)+"-01":key;
+ const buckets=new Map();
+ for(const row of rows.filter(r=>r.day>=from&&r.day<=to)){const key=bucket(row.day);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(row)}
+ const releases=new Map();
+ for(const f of state.filmMeta||[]){
+   if(!f.active||f.placeholder||f.category!=="rewritten"||!f.podcasted_at)continue;
+   let key;try{key=dayKey(new Date(f.podcasted_at));}catch{continue}
+   if(key<from||key>to)continue;const b=bucket(key);if(!releases.has(b))releases.set(b,[]);releases.get(b).push(f.title+" · "+writer(f.owner))
+ }
+ body.innerHTML=[...buckets].reverse().map(([key,selected])=>{
+   const s=rangeStats(selected,selected[0].day,selected[selected.length-1].day);
+   const label=group==="weekly"?dLabel(key)+" – "+dLabel(shiftDay(key,6)):group==="monthly"?new Date(key+"T00:00:00Z").toLocaleDateString("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}):dLabel(key);
+   return `<tr><td>${esc(label)}</td><td>${(releases.get(key)||[]).map(esc).join("<br>")||"—"}</td><td>${fmt(s.votes)}</td><td>${fmt(s.score)}</td><td>${score(s.avg)}</td></tr>`;
+ }).join("");
+ setStatus("ops-analysis-state",`${dLabel(from)} – ${dLabel(to)} · Partial weeks/months are limited to the selected dates. Raw scores are approximate because daily averages are rounded.`);
+}
+function filteredFilms(){
+ const q=el("ops-film-search").value.trim().toLowerCase(),w=el("ops-writer").value,sort=el("ops-film-sort").value;
+ let rows=(state.films||[]).filter(f=>(w==="all"||w===f.owner)&&(!q||(fName(f)+" "+f.film_id).toLowerCase().includes(q)));
+ const rank=(f)=>sort==="votes"?f.votes:sort==="least"?-f.votes:sort==="week"?f.week:sort==="rating"?(f.votes>=3&&f.listener!==null?f.listener:-1):sort==="gap"?(f.votes>=3&&f.gap!==null?Math.abs(f.gap):-1):Date.parse(f.last_vote_at||"")||0;
+ return rows.sort((a,b)=>rank(b)-rank(a)||b.votes-a.votes||a.title.localeCompare(b.title));
+}
+function filmDetail(f){
+ const counts=ratingCounts(f),max=Math.max(1,...counts);const exact=rawScore(f);
+ return `<div class="ops-film-details"><div class="ops-detail-meta"><span>Raw rating total: <strong>${exact===null?"—":fmt(exact)}</strong></span><span>First vote: <strong>${dLabel(f.first_vote_at)}</strong></span><span>Released: <strong>${dLabel(f.release)}</strong></span><span>Host/listener gap: <strong>${f.gap===null?"—":(f.gap>0?"+":"")+f.gap.toFixed(2)}</strong></span></div><div class="ops-dist" role="list" aria-label="Rating distribution">${counts.map((c,i)=>`<div role="listitem"><span>${i+1}/10</span><div class="ops-small-track"><span style="width:${100*c/max}%"></span></div><strong>${fmt(c)}</strong></div>`).join("")}</div></div>`;
+}
+function renderFilms(){
+ const body=el("ops-table-body");body.innerHTML="";
+ if(!state.films){setStatus("ops-state","Film performance unavailable.",true);el("ops-film-count").textContent="";el("ops-export").disabled=true;return}
+ const rows=filteredFilms();el("ops-film-count").textContent=`${rows.length} of ${state.films.length} films`;setStatus("ops-state",!state.filmMeta?"Film metadata unavailable; showing historical aggregate IDs only.":rows.length?"":"No matching films.");el("ops-export").disabled=!rows.length;
+ body.innerHTML=rows.map((f,i)=>{
+   const open=state.expanded.has(f.film_id),id="ops-film-detail-"+i;
+   return `<tr><td><button class="ops-film-btn" type="button" data-film-id="${esc(f.film_id)}" aria-expanded="${open}" aria-controls="${id}"><span class="ops-film-title">${esc(f.title)}</span><span class="ops-film-date">${esc(writer(f.owner))}${!f.known?" · metadata unavailable":""}</span></button></td><td>${fmt(f.votes)}</td><td>${fmt(f.recent)}</td><td>${fmt(f.week)}</td><td>${score(f.listener)}${f.votes>0&&f.votes<3?' <span class="ops-low-sample" title="Fewer than three votes">*</span>':""}</td><td>${score(f.host)}</td><td>${esc(relative(f.last_vote_at))}</td></tr><tr id="${id}" class="ops-detail-row" ${open?"":"hidden"}><td colspan="7">${filmDetail(f)}</td></tr>`;
+ }).join("");
+}
+function exportFilms(){
+ const rows=filteredFilms(),headers=["Film","Writer","Votes","Votes 24h","Votes 7d","Listener /10","Host /10","Raw rating total","Last vote UTC"];
+ const safeCell=v=>{let s=String(v??"");if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ const data=[headers,...rows.map(f=>[f.title,writer(f.owner),f.votes,f.recent,f.week,f.listener,f.host,rawScore(f),f.last_vote_at])].map(r=>r.map(safeCell).join(",")).join("\r\n");
+ const url=URL.createObjectURL(new Blob(["\uFEFF"+data],{type:"text/csv;charset=utf-8;"})),a=document.createElement("a");a.href=url;a.download="nccc-film-performance-"+dayKey(new Date())+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function refreshAll(){
+ if(state.refreshing)return;state.refreshing=true;el("ops-refresh").disabled=true;el("ops-refresh").textContent="Refreshing…";el("ops-refresh-status").textContent="Refreshing aggregates.";
+ const tasks=[
+  (async()=>{const t=await select("ops_vote_totals","total_votes,votes_today,votes_24h,votes_7d,unique_voters,last_vote_at,votes_per_voter");state.totals=t[0]||null;renderTotals();})(),
+  (async()=>{state.daily=await select("ops_votes_by_day_30","day,votes,unique_voters,avg_rating","day");renderTrend();renderWeekly();renderTimeline();})(),
+  (async()=>{const [rows,meta]=await Promise.all([select("ops_film_vote_summary","film_id,votes_total,last_vote_at,first_vote_at,votes_last_24h,votes_last_7d,avg_rating,rating_counts"),loadFilmsData().catch(()=>null)]);state.filmMeta=meta;state.films=mergeFilmRows(rows,meta||[]);renderFilms();renderInsights();renderTimeline();renderRatingComparison();})(),
+  (async()=>{const dist=await select("ops_voter_film_count_distribution","films_voted,voters","films_voted");state.engagement=engagement(dist);el("ops-voter-table-body").innerHTML=dist.map(r=>`<tr><td>${fmt(r.films_voted)}</td><td>${fmt(r.voters)}</td></tr>`).join("");renderEngagement();renderInsights();})(),
+  refreshShowdown()
+ ];
+ const outcomes=await Promise.allSettled(tasks);
+ if(outcomes[0].status==="rejected")state.totals=null;
+ if(outcomes[1].status==="rejected")state.daily=null;
+ if(outcomes[2].status==="rejected"){state.films=null;state.filmMeta=null;}
+ if(outcomes[3].status==="rejected")state.engagement=null;
+ try{renderTotals();renderInsights();renderTrend();renderWeekly();renderTimeline();renderEngagement();renderFilms();renderRatingComparison();
+ el("ops-refreshed-at").textContent=new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
+ el("ops-refresh-status").textContent=outcomes.slice(0,4).some(r=>r.status==="rejected")?"Some sources failed; see dashboard messages.":"Dashboard refreshed.";
+ }finally{state.refreshing=false;el("ops-refresh").disabled=false;el("ops-refresh").textContent="Refresh data";}
+}
+el("ops-refresh").addEventListener("click",refreshAll);
+el("ops-access-form").addEventListener("submit",async e=>{e.preventDefault();el("ops-unlock").disabled=true;try{await refreshShowdown({code:el("ops-access-code").value.trim()})}finally{el("ops-unlock").disabled=false}});
+el("ops-lock-showdown").addEventListener("click",()=>{++state.showdownRequest;accessCode="";safeStorage("removeItem",accessKey);hideShowdown("Score locked. Enter your private Ops code to show it again.")});
+for(const days of [7,30])el("ops-trend-"+days).addEventListener("click",()=>{state.range=days;for(const n of [7,30])el("ops-trend-"+n).setAttribute("aria-pressed",String(n===days));renderTrend()});
+for(const id of ["ops-date-from","ops-date-to","ops-group-by"])el(id).addEventListener("change",renderTimeline);
+for(const id of ["ops-film-search","ops-writer","ops-film-sort"])el(id).addEventListener(id==="ops-film-search"?"input":"change",renderFilms);
+el("ops-clear-filters").addEventListener("click",()=>{el("ops-film-search").value="";el("ops-writer").value="all";el("ops-film-sort").value="recent";renderFilms()});
+el("ops-export").addEventListener("click",exportFilms);el("ops-export").disabled=true;
+el("ops-table-body").addEventListener("click",e=>{const btn=e.target.closest("[data-film-id]");if(!btn)return;const id=btn.dataset.filmId;if(state.expanded.has(id)){state.expanded.delete(id)}else state.expanded.add(id);const open=state.expanded.has(id);btn.setAttribute("aria-expanded",String(open));el(btn.getAttribute("aria-controls")).hidden=!open});
+el("ops-copy-link").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);el("ops-copy-link").textContent="Copied"}catch{el("ops-copy-link").textContent="Copy failed"}setTimeout(()=>el("ops-copy-link").textContent="Copy link",1600)});
+refreshAll().catch(()=>{setStatus("ops-refresh-status","Dashboard refresh failed.");el("ops-refresh").disabled=false;el("ops-refresh").textContent="Refresh data"});

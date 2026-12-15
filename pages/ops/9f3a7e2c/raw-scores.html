@@ -1,135 +1,108 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NCCC Internal Ops – Raw Scores</title>
-  <meta name="description" content="Internal vote health metrics." />
-  <meta name="robots" content="noindex,nofollow" />
-  <link rel="stylesheet" href="/assets/css/site.css" />
-  <link rel="stylesheet" href="/assets/css/ops.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Internal vote health metrics.">
+  <title>NCCC Internal Ops</title>
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/ops.css?v=20261215-2">
 </head>
 <body class="ops-page">
-  <!-- Do not link this page publicly -->
+  <!-- Internal path: do not add public navigation or sitemap entries. -->
   <main class="ops-wrap">
     <header class="ops-header">
-      <h1 class="ops-title">Internal Ops</h1>
+      <div><p class="ops-eyebrow">NO CONTEXT CINEMA CLUB</p><h1 class="ops-title">Internal Ops</h1><p class="ops-last-refreshed">Last refresh: <span id="ops-refreshed-at">—</span></p></div>
       <div class="ops-controls">
         <button class="ops-btn" type="button" id="ops-copy-link">Copy link</button>
-        <button class="ops-btn" type="button" id="ops-refresh">Refresh</button>
+        <button class="ops-btn ops-btn-primary" type="button" id="ops-refresh">Refresh data</button>
       </div>
+      <p id="ops-refresh-status" class="ops-sr-only" role="status" aria-live="polite"></p>
     </header>
-
-    <p class="ops-last-refreshed">Last refreshed: <span id="ops-refreshed-at">—</span></p>
-
-    <div class="ops-card" id="ops-kpis">
-      <h2>Ops snapshot</h2>
-      <div class="ops-kpi-grid" id="opsKpiGrid"></div>
-      <div class="ops-kpi-meta" id="opsKpiMeta"></div>
+    <nav class="ops-jump" aria-label="Dashboard sections">
+      <a href="#ops-showdown">Showdown</a><a href="#ops-insights">Insights</a><a href="#ops-trend">Voting trends</a><a href="#ops-films">Film performance</a><a href="#ops-engagement">Engagement</a>
+    </nav>
+    <section class="ops-card ops-overview" aria-labelledby="ops-kpis-title">
+      <div class="ops-section-heading"><h2 id="ops-kpis-title">Voting overview</h2><span class="ops-subtle">Film ratings only</span></div>
+      <div class="ops-kpi-grid" id="opsKpiGrid" aria-live="polite"><p class="ops-muted">Loading totals…</p></div>
+      <p class="ops-kpi-meta" id="opsKpiMeta"></p>
+    </section>
+    <section class="ops-card ops-showdown" id="ops-showdown" aria-labelledby="ops-showdown-title">
+      <div class="ops-section-heading"><div><span class="ops-eyebrow">American Psycho</span><h2 id="ops-showdown-title">Rob vs Bhav</h2></div><span class="ops-subtle">Head-to-head votes</span></div>
+      <div id="ops-showdown-result" hidden>
+        <div class="ops-showdown-grid">
+          <div class="ops-contestant ops-rob"><span>Rob</span><strong id="ops-rob-votes">—</strong><span id="ops-rob-share">—</span></div>
+          <div class="ops-versus">VS</div>
+          <div class="ops-contestant ops-bhav"><span>Bhav</span><strong id="ops-bhav-votes">—</strong><span id="ops-bhav-share">—</span></div>
+        </div>
+        <div class="ops-split-track" id="ops-split-track" role="img" aria-label="Showdown vote split"><span id="ops-rob-bar"></span><span id="ops-bhav-bar"></span></div>
+        <p class="ops-showdown-verdict" id="ops-showdown-verdict"></p>
+      </div>
+      <p id="ops-showdown-state" class="ops-muted" role="status">Loading head-to-head votes…</p>
+      <div id="ops-showdown-access" hidden>
+        <form class="ops-access-form" id="ops-access-form">
+          <label for="ops-access-code">Private Ops access code</label>
+          <div class="ops-access-row"><input type="password" id="ops-access-code" autocomplete="off" maxlength="128" required><button class="ops-btn ops-btn-primary" type="submit" id="ops-unlock">Unlock</button></div>
+          <p class="ops-subtle">Enter once per tab session. This does not cast a vote.</p>
+        </form>
+      </div>
+      <button type="button" class="ops-btn" id="ops-lock-showdown" hidden>Lock score</button>
+      <div id="ops-rating-comparison" class="ops-match-ratings" hidden></div>
+      <p class="ops-subtle">Showdown ballots and film ratings are separate, and aren't added together.</p>
+    </section>
+    <section class="ops-card" id="ops-insights" aria-labelledby="ops-insights-title">
+      <div class="ops-section-heading"><h2 id="ops-insights-title">What stands out</h2><span class="ops-subtle">Calculated from live aggregates</span></div>
+      <div class="ops-insight-grid" id="ops-insight-grid" aria-live="polite"><p class="ops-muted">Loading insights…</p></div>
+    </section>
+    <div class="ops-two-col">
+      <section class="ops-card" id="ops-trend" aria-labelledby="ops-trend-title">
+        <div class="ops-section-heading"><h2 id="ops-trend-title">Voting trends</h2><div class="ops-range" role="group" aria-label="Trend range"><button class="ops-btn" id="ops-trend-7" aria-pressed="false" type="button">7d</button><button class="ops-btn" id="ops-trend-30" aria-pressed="true" type="button">30d</button></div></div>
+        <div id="ops-trend-kpis" class="ops-trend-kpis"></div>
+        <p id="ops-trend-state" class="ops-muted" role="status">Loading daily votes…</p>
+        <div class="ops-chart-container" id="ops-chart-container" hidden><canvas id="votesTrendChart30" role="img" aria-label="Daily film rating vote counts. See timeline analysis for exact values."></canvas></div>
+        <p id="ops-trend-note" class="ops-subtle"></p>
+      </section>
+      <section class="ops-card" id="ops-engagement" aria-labelledby="ops-engagement-title">
+        <div class="ops-section-heading"><h2 id="ops-engagement-title">Voter engagement</h2></div>
+        <div id="ops-voter-state" class="ops-muted" role="status">Loading voter engagement…</div>
+        <div id="ops-voter-kpis" class="ops-engagement-grid" hidden></div>
+        <div id="ops-engagement-bars"></div>
+        <details class="ops-detail-section"><summary>Full engagement distribution</summary>
+          <div class="ops-table-scroll"><table class="ops-table ops-table-compact"><thead><tr><th>Films voted</th><th>Voters</th></tr></thead><tbody id="ops-voter-table-body"></tbody></table></div>
+        </details>
+      </section>
     </div>
-
-    <div class="ops-card" id="ops-trend">
-      <h2>Daily votes (Last 30 days)</h2>
-      <canvas id="votesTrendChart30" height="140"></canvas>
-    </div>
-
-    <section class="ops-panel" aria-label="Timeline vote analysis">
-      <h2 class="ops-section-title">Timeline vote analysis</h2>
-      <div class="ops-filters">
-        <label class="ops-filter-field">
-          <span>From</span>
-          <input type="date" id="ops-date-from" />
-        </label>
-        <label class="ops-filter-field">
-          <span>To</span>
-          <input type="date" id="ops-date-to" />
-        </label>
-        <label class="ops-filter-field">
-          <span>Group by</span>
-          <select id="ops-group-by">
-            <option value="daily">Daily</option>
-            <option value="weekly">Weekly</option>
-            <option value="monthly">Monthly</option>
-          </select>
-        </label>
-      </div>
-      <div id="ops-analysis-state" class="ops-loading">Loading timeline analysis…</div>
-      <div class="ops-table-scroll">
-        <table class="ops-table" aria-describedby="ops-analysis-state">
-          <thead>
-            <tr>
-              <th>Period</th>
-              <th>Release annotations</th>
-              <th>Votes</th>
-              <th>Raw score total</th>
-              <th>Average score</th>
-            </tr>
-          </thead>
-          <tbody id="ops-analysis-table-body"></tbody>
-        </table>
-      </div>
+    <section class="ops-card" id="ops-weekly" aria-labelledby="ops-weekly-title">
+      <div class="ops-section-heading"><h2 id="ops-weekly-title">Weekly performance</h2><span id="ops-week-label" class="ops-subtle">Last full Saturday–Friday</span></div>
+      <div id="ops-weekly-state" class="ops-muted" role="status">Loading weekly snapshot…</div>
+      <div id="ops-weekly-kpis" class="ops-weekly-grid" hidden></div>
+      <details class="ops-detail-section"><summary>Timeline analysis &amp; release dates</summary>
+        <div class="ops-filters">
+          <label class="ops-filter-field"><span>From</span><input type="date" id="ops-date-from"></label>
+          <label class="ops-filter-field"><span>To</span><input type="date" id="ops-date-to"></label>
+          <label class="ops-filter-field"><span>Group by</span><select id="ops-group-by"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label>
+        </div>
+        <p id="ops-analysis-state" class="ops-muted">Loading timeline analysis…</p>
+        <div class="ops-table-scroll"><table class="ops-table"><thead><tr><th>Period</th><th>Releases</th><th>Votes</th><th>Approx. raw score</th><th>Avg /10</th></tr></thead><tbody id="ops-analysis-table-body"></tbody></table></div>
+      </details>
     </section>
-
-    <section class="ops-panel" aria-label="Weekly snapshot">
-      <h2 class="ops-section-title">Weekly snapshot (last full Sat–Fri)</h2>
-      <div id="ops-weekly-state" class="ops-loading">Loading weekly snapshot…</div>
-      <div id="ops-weekly-kpis" class="ops-kpi-row ops-kpi-row-summary" hidden></div>
-      <div class="ops-table-scroll">
-        <table class="ops-table ops-table-compact" aria-describedby="ops-weekly-state">
-          <thead>
-            <tr>
-              <th>Comparison</th>
-              <th>Metric</th>
-              <th>Current</th>
-              <th>Baseline</th>
-              <th>Abs change</th>
-              <th>% change</th>
-            </tr>
-          </thead>
-          <tbody id="ops-weekly-table-body"></tbody>
-        </table>
+    <section class="ops-card" id="ops-films" aria-labelledby="ops-films-title">
+      <div class="ops-section-heading"><h2 id="ops-films-title">Film performance</h2><span class="ops-subtle" id="ops-film-count"></span></div>
+      <div class="ops-filters ops-film-filters">
+        <label class="ops-filter-field ops-search-field"><span>Find a film</span><input type="search" id="ops-film-search" placeholder="Title or writer"></label>
+        <label class="ops-filter-field"><span>Writer</span><select id="ops-writer"><option value="all">All writers</option><option value="rob">Rob</option><option value="kev">Kev</option><option value="bhav">Bhav</option><option value="other">Other / legacy</option></select></label>
+        <label class="ops-filter-field"><span>Sort by</span><select id="ops-film-sort"><option value="recent">Last vote</option><option value="week">Votes last 7 days</option><option value="votes">Most votes</option><option value="least">Fewest votes</option><option value="rating">Highest rating (3+ votes)</option><option value="gap">Host vs listener gap (3+ votes)</option></select></label>
       </div>
+      <div class="ops-controls ops-film-actions"><button class="ops-btn" type="button" id="ops-export">Export CSV</button><button class="ops-btn" type="button" id="ops-clear-filters">Clear filters</button></div>
+      <p id="ops-state" class="ops-muted" role="status">Loading film performance…</p>
+      <div class="ops-table-scroll"><table class="ops-table ops-film-table"><thead><tr><th>Film / writer</th><th>Votes</th><th>24h</th><th>7d</th><th>Listener /10</th><th>Host /10</th><th>Last vote</th></tr></thead><tbody id="ops-table-body"></tbody></table></div>
+      <p class="ops-subtle">Tap a film to see the score distribution and raw rating total. No-vote films have no listener score. Ratings based on fewer than three votes are directional only.</p>
     </section>
-
-    <section class="ops-panel" aria-label="Vote health by film">
-      <div id="ops-state" class="ops-loading">Loading vote health metrics…</div>
-      <div class="ops-table-scroll">
-        <table class="ops-table">
-          <thead>
-            <tr>
-              <th>Film</th>
-              <th>Votes</th>
-              <th>Raw score total</th>
-              <th>Last vote</th>
-              <th>Votes 24h</th>
-              <th>Average score</th>
-            </tr>
-          </thead>
-          <tbody id="ops-table-body"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="ops-panel" aria-label="Voter engagement by films voted">
-      <h2 class="ops-section-title">Voter engagement (films voted per person)</h2>
-      <div id="ops-voter-state" class="ops-loading">Loading voter engagement…</div>
-      <div id="ops-voter-kpis" class="ops-kpi-row" hidden></div>
-      <div class="ops-table-scroll">
-        <table class="ops-table ops-table-compact" aria-describedby="ops-voter-state">
-          <thead>
-            <tr>
-              <th>Films voted</th>
-              <th>Voters</th>
-            </tr>
-          </thead>
-          <tbody id="ops-voter-table-body"></tbody>
-        </table>
-      </div>
-    </section>
+    <p class="ops-subtle ops-footer-note">Aggregate statistics only · Internal dashboard · Daily buckets follow UTC; rolling 24h and 7d figures follow the database clock.</p>
   </main>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="/assets/js/ops/rawScores.js"></script>
+  <script src="/assets/js/ops/rawScores.js?v=20261215-2" type="module"></script>
 </body>
 </html>
