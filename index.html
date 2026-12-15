@@ -2342,10 +2342,6 @@ body.modal-open {
 }
 </style>
 <style id="showdown-style">
-#showdown-launch{display:flex;justify-content:center;align-items:center;margin:14px auto 8px;max-width:700px;padding:0 12px}
-#showdown-launch[hidden]{display:none}
-#showdown-open{width:100%;border:1px solid #f28c28;border-radius:10px;padding:10px 14px;background:#211b17;color:#fff;font:inherit;cursor:pointer;font-weight:700}
-#showdown-open strong{color:#ff9a3d} 
 #showdown-dialog{box-sizing:border-box;width:min(540px,calc(100% - 24px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid #f28c28;border-radius:16px;background:#191919;color:#fff;padding:22px 18px 18px;text-align:center;box-shadow:0 18px 70px #0009}
 #showdown-dialog::backdrop{background:rgba(0,0,0,.78)}
 #showdown-dialog *{box-sizing:border-box}
@@ -2387,7 +2383,6 @@ body.modal-open {
 <body>
 
 <div id="site-header"></div>
-<div id="showdown-launch" hidden><button id="showdown-open" type="button"><strong>The Showdown...</strong> Rob vs Bhav · Cast your vote</button></div>
 <dialog id="showdown-dialog" aria-labelledby="showdown-title">
   <button type="button" class="showdown-close" aria-label="Close showdown">×</button>
   <p class="showdown-kicker">NO CONTEXT CINEMA CLUB</p>
@@ -6845,9 +6840,7 @@ function initInfiniteScroll() {
 // American Psycho head-to-head. This poll is independent of film ratings.
 function initAmericanPsychoShowdown() {
   const dialog = document.getElementById("showdown-dialog");
-  const launch = document.getElementById("showdown-launch");
-  if (!dialog || !launch || typeof dialog.showModal !== "function") return;
-  const open = document.getElementById("showdown-open");
+  if (!dialog || typeof dialog.showModal !== "function") return;
   const status = document.getElementById("showdown-status");
   const options = [...dialog.querySelectorAll(".showdown-choice")];
   const voteKey = "nccc_showdown_american_psycho_vote";
@@ -6905,7 +6898,6 @@ function initAmericanPsychoShowdown() {
       : "Vote counted. Rob isn’t angry, just deeply disappointed in you.";
     status.textContent = "";
     if(results !== undefined) showResults(results);
-    open.textContent = "The Showdown... You voted for " + (winner === "rob" ? "Rob" : "Bhav");
     if(dialog.open) document.getElementById("showdown-finish").focus();
   }
   function openPoll() {
@@ -6913,7 +6905,6 @@ function initAmericanPsychoShowdown() {
     setStored("sessionStorage",seenKey,"1");
     if(choice==="rob"||choice==="bhav") refreshShowdownResults();
   }
-  open.addEventListener("click",openPoll);
   dialog.querySelector(".showdown-close").addEventListener("click",()=>dialog.close());
   document.getElementById("showdown-finish").addEventListener("click",()=>dialog.close());
   dialog.addEventListener("click", e => {
@@ -6921,7 +6912,6 @@ function initAmericanPsychoShowdown() {
     const r=dialog.getBoundingClientRect();
     if(e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
   });
-  dialog.addEventListener("close",()=>{if(document.activeElement===document.body) open.focus();});
   for(const button of options) button.addEventListener("click", async () => {
     if(busy || choice === "rob" || choice === "bhav") return;
     busy=true; options.forEach(b=>b.disabled=true);
@@ -6934,9 +6924,8 @@ function initAmericanPsychoShowdown() {
       status.textContent="Your vote couldn't be confirmed. Please try again.";
     } finally {busy=false;options.forEach(b=>b.disabled=false);}
   });
-  launch.hidden=false;
-  if(choice==="rob"||choice==="bhav") showConfirmation(choice);
-  else if(!getStored("sessionStorage",seenKey)) window.setTimeout(()=>{if(!dialog.open&&!getStored("sessionStorage",seenKey))openPoll();},800);
+  if(choice==="rob"||choice==="bhav") return;
+  if(!getStored("sessionStorage",seenKey)) window.setTimeout(()=>{if(!dialog.open&&!getStored("sessionStorage",seenKey))openPoll();},800);
 }
 document.addEventListener("DOMContentLoaded",initAmericanPsychoShowdown);
 
