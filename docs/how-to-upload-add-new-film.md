@@ -324,3 +324,6 @@ Deploy the updated `supabase/functions/cast_vote/index.ts` before enabling votin
 ## SEO publishing (required)
 
 After updating the manifest and transcripts, run `node scripts/generate-sitemap.js` and commit all generated changes (including `films/`, `seo-generated-*.html`, `assets/data/seo-routes.json` and `sitemap.xml`) with the episode launch. Run again at release time if an episode was staged before publication. Do not manually add future or placeholder films to the sitemap. The static transcript pages use GitHub Pages’ existing Jekyll build.
+
+## Cutting Room editorial content
+Add a keyed record to `assets/data/editorials.json` using the exact existing rewrite film ID. Required fields: headline, genre, hook, sections (array of heading and paragraphs), cast (array of strings), comparison. Base the full story on the matching transcript; do not invent details or treat suggested casting as actual film credits. Run `node scripts/generate-sitemap.js` after approved edits and at launch for staged releases. The generator publishes editorial stories at their existing canonical writer-version routes and lists only released, active rewrites with editorial records on `/films/`. Keep existing archive links, scores, votes and episode IDs intact.
