@@ -6851,7 +6851,7 @@ function initAmericanPsychoShowdown() {
     const panel=document.getElementById("showdown-results");
     if(!results || !Number.isFinite(results.rob) || !Number.isFinite(results.bhav) || results.rob<0 || results.bhav<0 || results.rob+results.bhav<=0) {
       panel.hidden=true;
-      status.textContent="Live results are temporarily unavailable. Your vote has been counted.";
+      status.textContent="Live results are temporarily unavailable.";
       return;
     }
     const total=results.rob+results.bhav;
@@ -6892,7 +6892,7 @@ function initAmericanPsychoShowdown() {
     document.getElementById("showdown-confirmation").textContent = "Vote counted for " + (winner === "rob" ? "Rob!" : "Bhav!");
     document.getElementById("showdown-quip").textContent = winner === "rob"
       ? "Excellent choice! Kev is going to absolutely hate that."
-      : "Vote counted. Rob isn’t angry, just deeply disappointed in you.";
+      : "Rob isn’t angry, just deeply disappointed in you.";
     status.textContent = "";
     if(results !== undefined) showResults(results);
     if(dialog.open) document.getElementById("showdown-finish").focus();
