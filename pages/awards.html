@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Film Awards | No Context Cinema Club</title>
+<meta name="description" content="Discover the best, most underrated and most divisive movie rewrites on No Context Cinema Club. Live film awards chosen by Kev and podcast listeners.">
+<link rel="canonical" href="https://nocontextcinemaclub.com/pages/awards.html">
+<meta property="og:title" content="Film Awards | No Context Cinema Club">
+<meta property="og:description" content="The best, worst and most divisive movie rewrites, decided by Kev and our listeners.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nocontextcinemaclub.com/pages/awards.html">
+<meta property="og:image" content="https://nocontextcinemaclub.com/assets/img/ui/main-logo.webp">
+<link rel="icon" href="/assets/img/icons/favicon-32x32.png">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BHEJTM2PGH"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-BHEJTM2PGH');</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f0f0f;color:#fff;font-family:Arial,Helvetica,sans-serif}.awards-main{max-width:900px;margin:0 auto;padding:20px 16px 40px}.awards-intro{border:1px solid #584326;border-radius:18px;padding:24px;background:linear-gradient(145deg,#30251a,#191919);margin-bottom:24px}.awards-intro h1{margin:0 0 12px;color:#f5c56b;font-size:clamp(28px,5vw,42px)}.awards-intro p{line-height:1.6;margin:8px 0;color:#ddd}.awards-intro a,.award-winner{color:#f5c56b;text-decoration:underline;text-underline-offset:3px}.awards-intro a{font-weight:bold}.award-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.award-card{padding:18px;border:1px solid #3b3329;background:#1b1b1b;border-radius:14px;display:flex;flex-direction:column;gap:12px}.award-heading{font-size:19px;margin:0;color:#f5c56b}.award-card p{color:#ccc;line-height:1.5;margin:0}.award-winners{display:flex;flex-direction:column;gap:8px;margin-top:auto}.award-winner{font-weight:bold;line-height:1.45;padding-top:10px;border-top:1px solid #383838}.award-empty,#awards-status{color:#bbb;font-size:14px;line-height:1.5}a:focus-visible{outline:2px solid #f5c56b;outline-offset:4px}
+</style>
+</head>
+<body data-page="awards">
+<div id="site-header"></div>
+<main class="awards-main">
+<section class="awards-intro">
+<h1>🏆 Film Awards</h1>
+<p>Welcome to the No Context Cinema Club hall of fame (and shame). From Kev’s Pick and Listener Pick to our most underrated, overrated and divisive films, discover which alternative movie plots deserve the glory.</p>
+<p>Our awards use the same scores and voting rules as the <a href="/">Re-Write Rankings</a>, including released rewrites by Rob, Kev and Bhav. Listen to the winning films and rate them to help shape the results.</p>
+</section>
+<p id="awards-status" role="status" aria-live="polite">Loading live film awards…</p>
+<section id="awards-list" class="award-grid" aria-label="Current award winners"></section>
+<noscript><p>Enable JavaScript to see current winners. <a href="/">Return to the film leaderboard.</a></p></noscript>
+<p><a class="award-winner" href="/">Back to the leaderboard</a> · <a class="award-winner" href="/pages/listen.html">Listen to the podcast</a></p>
+</main>
+<div id="site-footer"></div>
+<script src="/assets/js/shared.js"></script>
+<script>
+for (const [id,path] of [["site-header","/assets/header.html"],["site-footer","/assets/footer.html"]]) {
+ fetch(path).then(r=>{if(!r.ok)throw Error("Could not load "+path);return r.text()}).then(html=>{
+ const target=document.getElementById(id);target.innerHTML=html;
+ if(id==="site-header"){const active=target.querySelector('[data-nav="awards"]');active?.classList.add("active");active?.setAttribute("aria-current","page");document.dispatchEvent(new CustomEvent("header:ready"));}
+ }).catch(console.error);
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module" src="/assets/js/leaderboard.js?v=20261215-awards"></script>
+</body>
+</html>
