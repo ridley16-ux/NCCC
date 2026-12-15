@@ -1,11 +1,14 @@
-# NCCC design guardrails
+# NCCC approved editorial tile design
 
-Preserve the existing website and its recognisable orange-and-black identity. This is a refinement, not a redesign.
+Approved 15 December 2026, based on Rob's selected cinema editorial mockup. Preserve the existing NCCC logo, original tile geometry and the leaderboard as the main film browsing experience.
 
-- Leaderboard is the primary browsing experience. Retain the original film tiles, layout, dimensions, poster sizes, typography, header, navigation and mobile breakpoints.
-- Do not add a homepage introduction, promotional hero, extra latest-episode feature, duplicate film list or new visible navigation destination without approval.
-- The separate Awards page stays. The generated film URLs and sitemap support SEO, but the separate Films library is not promoted from the main navigation or leaderboard.
-- Only make restrained cosmetic changes: reduce decorative glows, excessive shadows and poster overlays; keep colour-coded writer and award labels, score layouts and familiar buttons.
-- Preserve voting, scores, filter/sort controls, transcript modal, player and showdown logic.
-- Shared subtle leaderboard/episode refinements live in assets/css/design-system.css. Keep existing component dimensions intact; no global style reset.
-- Before releasing future visual changes, check existing desktop and mobile layouts at 320, 375, 768 and 1280px. Obtain approval for any structural change.
+## Visual language
+- Warm cinema-black #151412, self-contained charcoal tiles #23211e, warm cream #f4ead8, muted secondary #c3b9aa, bronze borders #756656 and orange #f28a36.
+- Georgia / Times New Roman for film titles, rankings heading, score numbers and navigation; retain existing sans-serif body font and current type sizes except a modest rankings heading emphasis.
+- Keep original film tile widths, poster dimensions, score boxes, three rating bars, synopsis, play/transcript and voting slider positions, card spacing and responsive layout.
+- Each film remains its own enclosed tile with a thin border and 10px radius. Keep original artwork unchanged. Keep rank orange, muted distinct award labels, solid orange bars and primary buttons; avoid decorative gradients, glows and artificial grain.
+- Use the existing logo at its original size, original five navigation items and underline for active page; no new visible navigation destinations.
+- All visual rules belong in assets/css/design-system.css and shared header rules in assets/css/site.css. Do not change JavaScript or database for a visual refresh.
+
+## Guardrails
+No homepage intro, duplicate latest-episode feature, extra page or layout changes without explicit approval. Separate Awards stays; SEO film URLs and sitemap stay. Keep vote IDs, scores, filters, player, transcript and showdown behaviour. Check desktop/mobile at 320, 375, 768 and 1280px before approving structural changes. Mockup is a visual reference, not a reason to replace the existing logo or resize tiles.

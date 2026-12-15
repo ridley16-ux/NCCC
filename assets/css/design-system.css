@@ -1,16 +1,134 @@
-/* NCCC: restrained finish, original layout and dimensions. See DESIGN-SYSTEM.md. */
-body .sticky-menu {box-shadow:0 2px 8px rgba(0,0,0,.24)}
-body #films .film-card {background:var(--card);box-shadow:none}
-body #films :is(.film-card.rob-film,.film-card.kev-film,.film-card.rewritten-film) {background:#2a2a2a}
-body #films .film-card.fixed-it {background:#2a2a2a;border-color:#c9a646;box-shadow:none}
-body #films .poster-wrap::after {background:none}
-body #films .poster {filter:none}
-body :is(.score-card--stat,.rosette,.rating-shell,.rating-panel.is-voted .rating-shell) {box-shadow:none}
-body .fill {background:#d46a2a}
-body .button {box-shadow:none}
-body .button:hover {box-shadow:none}
+/* NCCC approved cinema-editorial tile finish.
+   Visual changes only: preserve every tile, poster, breakpoint and interaction. */
+:root {
+  --nccc-bg:#151412;
+  --nccc-tile:#23211e;
+  --nccc-inset:#1b1917;
+  --nccc-paper:#f4ead8;
+  --nccc-muted:#c3b9aa;
+  --nccc-rule:#756656;
+  --nccc-soft-rule:#51463a;
+  --nccc-orange:#f28a36;
+  --nccc-display:Georgia,"Times New Roman",serif;
+  --nccc-radius:6px;
+}
+html body {
+  --bg:var(--nccc-bg);
+  --card:var(--nccc-tile);
+  --text:var(--nccc-paper);
+  --muted:var(--nccc-muted);
+  --line:var(--nccc-soft-rule);
+  --accent-rob:var(--nccc-orange);
+  --brand-orange:var(--nccc-orange);
+  --accent-rt:#f5c56b;
+  background:var(--nccc-bg);
+  color:var(--nccc-paper);
+}
+body :is(.detail-title,.film-awards__title,.hero-title,.section-title,.awards-intro h1,.award-heading,.library-main h1,.library-main h2,.content>h2,#showdown-title) {
+  font-family:var(--nccc-display);
+  font-weight:700;
+  color:var(--nccc-paper);
+}
+body .film-awards__title {font-size:26px;letter-spacing:-.025em}
+body .detail-title {letter-spacing:-.025em}
+body :is(.meta-line,.score-label,.bar-row label,.bar-row strong,.rating-meta) {color:var(--nccc-muted)}
+body :is(.synopsis,.episode-desc) {color:var(--nccc-paper)}
+/* Self-contained tiles, never a flat list. Retain original dimensions and padding. */
+body #films .film-card,body #episode-root {
+  background:var(--nccc-tile);
+  border-color:var(--nccc-rule);
+  border-radius:10px;
+  box-shadow:none;
+}
+body #films .film-card.fixed-it {
+  background:var(--nccc-tile);
+  border-color:#b48a4f;
+  box-shadow:none;
+}
+body #films .poster-wrap::after {display:none}
+body :is(.poster,.transcript-poster-img,.showdown-poster) {border-radius:4px;filter:none;box-shadow:none}
+body #films .hero-rank {
+  background:var(--nccc-orange);
+  color:#171411;
+  border-radius:3px;
+  font-family:var(--nccc-display);
+  font-weight:700;
+}
+/* Muted ticket-like award labels. Keep every label and its original placement. */
+body :is(.rosette-stack,.film-award-heading) .rosette {
+  border-radius:3px;
+  color:var(--nccc-paper);
+  box-shadow:inset 0 0 0 1px rgba(244,234,216,.35);
+  letter-spacing:.035em;
+  font-weight:700;
+}
+body .rosette-stack .rosette.rob {background:#424b29}
+body .rosette-stack .rosette.kev {background:#344e68}
+body .rosette-stack .rosette.bhav {background:#624a70}
+body .rosette-stack .rosette.real {background:#41413f}
+body .rosette--kev-pick {background:#703331}
+body .rosette--listener-pick {background:#354b65}
+body .rosette--new {background:#365c42}
+body .rosette--most-underrated {background:#37553b}
+body .rosette--most-overrated {background:#743b36}
+body .rosette--most-divisive {background:#394c5e}
+body .rosette--lost-plot {background:#37565b}
+body .rosette--fixed-it {background:#80501f}
+body .rosette--consensus {background:#3c5170}
+body .rosette .badge-icon {display:none}
+body :is(.score-card--stat,.rob-details .score-card--stat,.badge.rt-badge,.badge.kev-badge) {
+  background:var(--nccc-inset);
+  border:1px solid #bb783c;
+  border-radius:var(--nccc-radius);
+  box-shadow:none;
+}
+body [data-score-card="kev"] {background:#663b20}
+body .score-label {color:var(--nccc-paper)}
+body .score-value {font-family:var(--nccc-display);font-weight:700;font-variant-numeric:tabular-nums;color:var(--nccc-paper)}
+body .track {background:#302b25;border-color:var(--nccc-rule);border-radius:4px}
+body .fill {background:var(--nccc-orange)}
+body :is(.rating-shell,.rating-panel.is-voted .rating-shell) {background:var(--nccc-inset);border:1px solid var(--nccc-rule);border-radius:var(--nccc-radius);box-shadow:none}
+body .rating-panel.is-voted .rating-shell {border-color:#74916c}
+body .rating-shell:focus-within {border-color:var(--nccc-orange);box-shadow:none}
+body .rating-panel:not(.is-voted) .rating-output {color:var(--nccc-orange)}
+body .rating-slider {accent-color:var(--nccc-orange)}
+body :is(.button,.btn.podcast,.btn.btn-primary,.primary-link,#showdown-finish,.showdown-vote) {
+  background:var(--nccc-orange);
+  color:#171411;
+  border:1px solid var(--nccc-orange);
+  border-radius:var(--nccc-radius);
+  box-shadow:none;
+  font-weight:700;
+}
 body .button::before {display:none}
-body :is(a,button,input,select,summary,[tabindex]):focus-visible {outline:2px solid #f5c56b;outline-offset:3px}
+body :is(.button,.btn,.primary-link):hover {box-shadow:none;transform:none;filter:brightness(1.08)}
+body :is(.btn.btn-secondary,.btn.rt,.share,.bonus-track-strip) {border-radius:var(--nccc-radius);box-shadow:none}
+body :is(.button.is-disabled,.btn.is-disabled) {opacity:.5;cursor:not-allowed}
+body :is(.filter select,.sort select,.film-search-input,#filmSearchRow .film-search-input[type="search"],.mobile-controls .filter select,.mobile-controls .sort select,.mobile-controls .film-search-input,.film-search-toggle) {
+  background:var(--nccc-tile);
+  color:var(--nccc-paper);
+  border:1px solid var(--nccc-rule);
+  border-radius:var(--nccc-radius);
+  box-shadow:none;
+}
+body :is(.film-search-toggle.is-active,.film-search-toggle.has-filters) {border-color:var(--nccc-orange);color:var(--nccc-orange);box-shadow:none}
+body :is(.filter select,.sort select,.film-search-input):focus-visible {outline:2px solid var(--nccc-orange);outline-offset:2px;border-color:var(--nccc-orange)}
+body :is(.awards-intro,.award-card,.hero-card,.profile-card,.contact-tile,.listen-highlight,.upcoming-banner,.film-panel,.film-index li) {
+  background:var(--nccc-tile);
+  border:1px solid var(--nccc-rule);
+  border-radius:10px;
+  box-shadow:none;
+}
+body :is(.listen-btn,.copy-btn,.contact-cta a,.share,.bonus-download) {border-radius:var(--nccc-radius);box-shadow:none}
+body :is(.award-winner,.awards-intro a,.library-main a:not(.primary-link)) {color:var(--nccc-orange)}
+body :is(.award-card p,.awards-intro p,.film-index span,.crumb) {color:var(--nccc-muted)}
+body :is(.transcript-panel,#showdown-dialog) {background:var(--nccc-bg);color:var(--nccc-paper);border:1px solid var(--nccc-rule);border-radius:10px;box-shadow:0 8px 24px #0008}
+body :is(.showdown-choice,#showdown-results) {background:var(--nccc-tile);border-radius:var(--nccc-radius);box-shadow:none}
+body .showdown-choice[data-choice="bhav"] .showdown-vote {background:var(--nccc-orange);color:#171411}
+body :is(a,button,input,select,summary,[tabindex]):focus-visible {outline:2px solid var(--nccc-orange);outline-offset:3px}
+@media(max-width:767px) {
+  body .film-awards__title {font-size:23px}
+}
 @media(prefers-reduced-motion:reduce) {
   body :is(.button,.btn,.nav-links a,.showdown-choice) {transition:none}
 }

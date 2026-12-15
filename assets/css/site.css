@@ -360,3 +360,22 @@ body {
 
 /* Keep original header dimensions and navigation. */
 .sticky-menu {box-shadow:0 2px 8px rgba(0,0,0,.24)}
+
+/* Approved editorial navigation: same logo, spacing and five destinations. */
+:root {--nccc-header-ink:#151412;--nccc-header-paper:#f4ead8;--nccc-header-orange:#f28a36}
+body #site-header,body .sticky-menu {background:var(--nccc-header-ink)}
+body .sticky-menu {box-shadow:none}
+body .sticky-divider {background:#756656}
+body .nav-links a {
+  background:none;color:var(--nccc-header-paper);
+  font-family:Georgia,"Times New Roman",serif;
+  border-radius:0;
+  box-shadow:inset 0 -3px transparent;
+}
+body .nav-links a.active,body .nav-links a[aria-current="page"] {
+  background:none;color:var(--nccc-header-paper);
+  box-shadow:inset 0 -3px var(--nccc-header-orange);
+}
+body .nav-links a:hover {opacity:1;color:var(--nccc-header-orange)}
+body .nav-links a:focus-visible {outline:2px solid var(--nccc-header-orange);outline-offset:2px}
+body .site-footer {background:var(--nccc-header-ink);color:var(--nccc-header-paper)}
