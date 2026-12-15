@@ -2506,23 +2506,6 @@ async function loadDedicatedAwards() {
   }
 }
 
-function renderEditorialFeature(films) {
-  const feature = document.getElementById("editorial-feature");
-  if (!feature) return;
-  const latest = films.filter(film => film.active && !film.placeholder && isRewrittenFilm(film) && isPodcastedInPastOrToday(film))
-    .map(film => ({film, date: parseTimestamp(film.podcasted_at || film.podcastDate)?.getTime()}))
-    .filter(item => Number.isFinite(item.date) && item.date <= Date.now())
-    .sort((a,b) => b.date - a.date)[0]?.film;
-  if (!latest) return;
-  const title = getFilmDisplayTitle(latest) || latest.title || "Latest episode";
-  const poster = getPosterForFilm(latest);
-  if (!poster) return;
-  const summary = String(latest.summary || "");
-  const short = summary.length > 185 ? summary.slice(0,180).replace(/\s+\S*$/,"") + "…" : summary;
-  feature.innerHTML = '<img src="' + escapeHtml(poster) + '" alt="' + escapeHtml(title) + ' poster" loading="lazy" decoding="async"><div><p class="editorial-kicker">Latest episode · ' + escapeHtml(formatPodcastDateDisplay(latest.podcastDate)) + '</p><h2>' + escapeHtml(title) + '</h2><p class="editorial-feature-summary">' + escapeHtml(short) + '</p><a href="' + escapeHtml(getEpisodePageUrl(latest.id)) + '">Listen to the episode</a></div>';
-  feature.hidden = false;
-}
-
 async function loadFilms() {
   try {
     const films = await loadFilmsData({ includeFuture: includeFutureFilms });
@@ -2540,7 +2523,6 @@ async function loadFilms() {
 
     assignPodcastedDates(films);
     allFilms = films;
-    renderEditorialFeature(films);
     lastScoreFetchKey = "";     // force a fetch on first render
     resetPagination();
     // Show the catalogue first; live ratings and awards arrive independently.

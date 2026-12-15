@@ -38,7 +38,7 @@
 <meta name="twitter:title" content="No Context Cinema Club | Comedy Movie Podcast" />
 <meta name="twitter:description" content="What happens when you rewrite a film you have never seen? Discover alternative movie plots, listen to our comedy film podcast and vote for your favourite rewrites." />
 <meta name="twitter:image" content="https://nocontextcinemaclub.com/assets/img/ui/main-logo.webp" />
-<link rel="stylesheet" href="/assets/css/site.css?v=20261215-editorial" />
+<link rel="stylesheet" href="/assets/css/site.css" />
 <!-- TODO: Add official social profile URLs to Organization.sameAs once confirmed. -->
 <script type="application/ld+json" id="nccc-home-schema">{
   "@context": "https://schema.org",
@@ -2377,7 +2377,7 @@ body.modal-open {
 #showdown-finish{background:#f28c28;color:#191919;border:0;border-radius:6px;font-weight:800;padding:10px 22px}
 @media(max-width:380px){#showdown-dialog{padding:20px 10px 12px}.showdown-match{gap:4px;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}.showdown-choice{padding:5px}}
 </style>
-<link rel="stylesheet" href="/assets/css/design-system.css?v=20261215-editorial">
+<link rel="stylesheet" href="/assets/css/design-system.css?v=20261215-tiles">
 </head>
 
 <body>
@@ -2412,14 +2412,6 @@ body.modal-open {
     <button type="button" id="showdown-finish">Back to the films</button>
   </div>
 </dialog>
-
-<section class="editorial-intro" aria-labelledby="editorial-title">
-  <p class="editorial-kicker">The comedy film podcast</p>
-  <h1 id="editorial-title">One film. No context.</h1>
-  <p class="editorial-deck">We rewrite films we haven't seen. Kev scores the results. You decide which versions deserve the glory.</p>
-  <div class="editorial-links"><a class="button" href="/pages/listen.html">Listen to the podcast</a><a href="/films/">Explore the film library</a><a href="/pages/awards.html">Film awards</a></div>
-</section>
-<section id="editorial-feature" class="editorial-feature" aria-label="Latest released episode" hidden></section>
 
 <section id="rewrite-rankings" class="homepage-intro film-awards" aria-labelledby="rewrite-rankings-title">
   <div class="film-awards__inner">
@@ -2526,7 +2518,6 @@ body.modal-open {
 </template>
 
 <div id="films" class="films-list"></div>
-<p style="text-align:center;margin:20px 16px"><a class="button" href="/films/">Browse the full film library</a></p>
 <div id="status" class="status"></div>
 <p style="text-align:center;margin:24px 16px"><a class="button" href="/pages/awards.html">Explore the Film Awards</a></p>
 <div id="loading" class="status loading" aria-live="polite" hidden></div>
@@ -2608,7 +2599,7 @@ body.modal-open {
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script type="module" src="/assets/js/leaderboard.js?v=20261215-editorial"></script>
+<script type="module" src="/assets/js/leaderboard.js?v=20261215-tiles"></script>
 
 </body>
 </html>
