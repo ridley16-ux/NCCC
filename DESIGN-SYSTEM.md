@@ -12,3 +12,6 @@ Approved 15 December 2026, based on Rob's selected cinema editorial mockup. Pres
 
 ## Guardrails
 No homepage intro, duplicate latest-episode feature, extra page or layout changes without explicit approval. Separate Awards stays; SEO film URLs and sitemap stay. Keep vote IDs, scores, filters, player, transcript and showdown behaviour. Check desktop/mobile at 320, 375, 768 and 1280px before approving structural changes. Mockup is a visual reference, not a reason to replace the existing logo or resize tiles.
+
+## Awards presentation
+Regular awards are equal-sized poster-led tiles with direct episode links, no decorative emojis, and horizontal poster browsing for joint winners. Fixed It is a separate full-width, scrollable poster collection so every qualifying film stays visible and reachable without making regular awards uneven. Keep all live award rules unchanged.
