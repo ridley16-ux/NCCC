@@ -379,3 +379,9 @@ body .nav-links a.active,body .nav-links a[aria-current="page"] {
 body .nav-links a:hover {opacity:1;color:var(--nccc-header-orange)}
 body .nav-links a:focus-visible {outline:2px solid var(--nccc-header-orange);outline-offset:2px}
 body .site-footer {background:var(--nccc-header-ink);color:var(--nccc-header-paper)}
+
+/* Five readable destinations without horizontal scroll on narrow screens. */
+@media(max-width:600px){
+ body .nav-links{gap:2px;justify-content:center;overflow-x:visible}
+ body .nav-links a{font-size:clamp(11px,3.3vw,14px);padding:10px 5px;min-height:42px}
+}
