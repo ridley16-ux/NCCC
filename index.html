@@ -2341,11 +2341,69 @@ body.modal-open {
   }
 }
 </style>
+<style id="showdown-style">
+#showdown-launch{display:flex;justify-content:center;align-items:center;margin:14px auto 8px;max-width:700px;padding:0 12px}
+#showdown-launch[hidden]{display:none}
+#showdown-open{width:100%;border:1px solid #f28c28;border-radius:10px;padding:10px 14px;background:#211b17;color:#fff;font:inherit;cursor:pointer;font-weight:700}
+#showdown-open strong{color:#ff9a3d} 
+#showdown-dialog{box-sizing:border-box;width:min(540px,calc(100% - 24px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid #f28c28;border-radius:16px;background:#191919;color:#fff;padding:22px 18px 18px;text-align:center;box-shadow:0 18px 70px #0009}
+#showdown-dialog::backdrop{background:rgba(0,0,0,.78)}
+#showdown-dialog *{box-sizing:border-box}
+#showdown-dialog button{font:inherit;cursor:pointer}
+.showdown-close{position:absolute;top:8px;right:10px;border:0;background:transparent;color:#ddd;font-size:26px!important;line-height:1;width:36px;height:36px}
+.showdown-kicker{font-size:12px;letter-spacing:.16em;font-weight:800;color:#f28c28;margin:0 0 6px}
+#showdown-title{font-size:clamp(25px,6vw,38px);line-height:1.04;letter-spacing:-.035em;margin:0 20px 8px;color:#fff}
+.showdown-film-title{font-size:18px;font-weight:800;margin:4px 0;color:#fff}
+.showdown-prompt{font-size:14px;color:#ccc;line-height:1.4;margin:8px 0 16px}
+.showdown-match{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);align-items:center;gap:8px}
+.showdown-choice{display:flex;flex-direction:column;align-items:center;gap:7px;background:#242424;border:1px solid #666;border-radius:9px;padding:7px;color:#fff;min-width:0;width:100%;transition:border-color .15s}
+.showdown-choice:hover,.showdown-choice:focus-visible{border-color:#f28c28;outline:2px solid #f28c28;outline-offset:2px}
+.showdown-choice:disabled{cursor:wait;opacity:.65}
+.showdown-poster{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;background:#343434;border-radius:5px}
+.showdown-name{font-weight:800;font-size:17px}
+.showdown-score{font-size:12px;color:#bbb}
+.showdown-vote{display:block;width:100%;padding:8px 4px;border-radius:5px;background:#f28c28;color:#171717;font-size:14px;font-weight:800}
+.showdown-choice[data-choice="bhav"] .showdown-vote{background:#ae88cf}
+.showdown-vs{font-weight:900;font-size:15px;color:#f28c28}
+#showdown-status{min-height:1.4em;margin:12px 0 0;color:#f4ac64;font-size:14px;line-height:1.4}
+#showdown-done{padding:24px 8px 14px}
+#showdown-done[hidden],.showdown-match[hidden],#showdown-prompt[hidden]{display:none}
+#showdown-done h3{font-size:24px;color:#f28c28;margin:0 0 14px}
+#showdown-quip{font-size:20px;line-height:1.45;margin:0 0 20px}
+#showdown-finish{background:#f28c28;color:#191919;border:0;border-radius:6px;font-weight:800;padding:10px 22px}
+@media(max-width:380px){#showdown-dialog{padding:20px 10px 12px}.showdown-match{gap:4px;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}.showdown-choice{padding:5px}}
+</style>
 </head>
 
 <body>
 
 <div id="site-header"></div>
+<div id="showdown-launch" hidden><button id="showdown-open" type="button"><strong>The Showdown...</strong> Rob vs Bhav · Cast your vote</button></div>
+<dialog id="showdown-dialog" aria-labelledby="showdown-title">
+  <button type="button" class="showdown-close" aria-label="Close showdown">×</button>
+  <p class="showdown-kicker">NO CONTEXT CINEMA CLUB</p>
+  <h2 id="showdown-title">The Showdown...</h2>
+  <p class="showdown-film-title">American Psycho</p>
+  <p class="showdown-prompt" id="showdown-prompt">Kev scored both films 60%. Now you decide.<br>Which version wins? Tap a poster to vote.</p>
+  <div class="showdown-match" id="showdown-match">
+    <button type="button" class="showdown-choice" data-choice="rob" aria-label="Vote for Rob's American Psycho">
+      <img class="showdown-poster" src="/assets/img/posters/robs/american-psycho.webp" alt="Rob's American Psycho film poster">
+      <span class="showdown-name">ROB</span><span class="showdown-score">Kev: 60%</span><span class="showdown-vote">Vote Rob</span>
+    </button>
+    <span class="showdown-vs" aria-hidden="true">VS</span>
+    <button type="button" class="showdown-choice" data-choice="bhav" aria-label="Vote for Bhav's American Psycho">
+      <img class="showdown-poster" src="/assets/img/posters/bhavs/american-psycho2.webp" alt="Bhav's American Psycho film poster">
+      <span class="showdown-name">BHAV</span><span class="showdown-score">Kev: 60%</span><span class="showdown-vote">Vote Bhav</span>
+    </button>
+  </div>
+  <p id="showdown-status" role="status" aria-live="polite"></p>
+  <div id="showdown-done" hidden>
+    <h3 id="showdown-confirmation">Vote counted!</h3>
+    <p id="showdown-quip"></p>
+    <button type="button" id="showdown-finish">Back to the films</button>
+  </div>
+</dialog>
+
 <section id="rewrite-rankings" class="homepage-intro film-awards" aria-labelledby="rewrite-rankings-title">
   <div class="film-awards__inner">
     <button class="film-awards__toggle" type="button" aria-expanded="false" aria-controls="rewrite-rankings-content">
@@ -6767,6 +6825,72 @@ function initInfiniteScroll() {
     window.addEventListener("scroll", handleScrollFallback, { passive: true });
   }
 }
+
+
+// American Psycho head-to-head. This poll is independent of film ratings.
+function initAmericanPsychoShowdown() {
+  const dialog = document.getElementById("showdown-dialog");
+  const launch = document.getElementById("showdown-launch");
+  if (!dialog || !launch || typeof dialog.showModal !== "function") return;
+  const open = document.getElementById("showdown-open");
+  const status = document.getElementById("showdown-status");
+  const options = [...dialog.querySelectorAll(".showdown-choice")];
+  const voteKey = "nccc_showdown_american_psycho_vote";
+  const seenKey = "nccc_showdown_american_psycho_seen";
+  const getStored = (storage, key) => { try { return window[storage].getItem(key); } catch { return null; } };
+  const setStored = (storage, key, value) => { try { window[storage].setItem(key,value); } catch {} };
+  let choice = getStored("localStorage",voteKey);
+  let busy = false;
+  function showConfirmation(winner) {
+    choice = winner;
+    setStored("localStorage",voteKey,winner);
+    document.getElementById("showdown-match").hidden = true;
+    document.getElementById("showdown-prompt").hidden = true;
+    document.getElementById("showdown-done").hidden = false;
+    document.getElementById("showdown-confirmation").textContent = "Vote counted for " + (winner === "rob" ? "Rob!" : "Bhav!");
+    document.getElementById("showdown-quip").textContent = winner === "rob"
+      ? "“Excellent choice. Kev’s going to absolutely hate that.” — Rob"
+      : "“I’m not angry. I’m just deeply disappointed in you.” — Rob";
+    status.textContent = "";
+    open.textContent = "The Showdown... You voted for " + (winner === "rob" ? "Rob" : "Bhav");
+    if(dialog.open) document.getElementById("showdown-finish").focus();
+  }
+  function openPoll() {
+    if (!dialog.open) dialog.showModal();
+    setStored("sessionStorage",seenKey,"1");
+  }
+  open.addEventListener("click",openPoll);
+  dialog.querySelector(".showdown-close").addEventListener("click",()=>dialog.close());
+  document.getElementById("showdown-finish").addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("click", e => {
+    if(e.target !== dialog) return;
+    const r=dialog.getBoundingClientRect();
+    if(e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+  });
+  dialog.addEventListener("close",()=>{if(document.activeElement===document.body) open.focus();});
+  for(const button of options) button.addEventListener("click", async () => {
+    if(busy || choice === "rob" || choice === "bhav") return;
+    busy=true; options.forEach(b=>b.disabled=true);
+    status.textContent="Counting your vote…";
+    try {
+      const response=await fetch(SUPABASE_URL+"/functions/v1/cast_showdown_vote",{
+        method:"POST",
+        headers:{"Content-Type":"application/json",apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY},
+        body:JSON.stringify({visitor_id:getVisitorId(),choice:button.dataset.choice})
+      });
+      const result=await response.json();
+      if(!response.ok || !["rob","bhav"].includes(result.choice)) throw new Error("Vote not confirmed");
+      showConfirmation(result.choice);
+    } catch(error) {
+      console.error("Showdown vote failed",error);
+      status.textContent="Your vote couldn't be confirmed. Please try again.";
+    } finally {busy=false;options.forEach(b=>b.disabled=false);}
+  });
+  launch.hidden=false;
+  if(choice==="rob"||choice==="bhav") showConfirmation(choice);
+  else if(!getStored("sessionStorage",seenKey)) window.setTimeout(()=>{if(!dialog.open&&!getStored("sessionStorage",seenKey))openPoll();},800);
+}
+document.addEventListener("DOMContentLoaded",initAmericanPsychoShowdown);
 
 </script>
 
