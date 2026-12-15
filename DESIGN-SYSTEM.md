@@ -7,7 +7,7 @@ Approved 15 December 2026, based on Rob's selected cinema editorial mockup. Pres
 - Georgia / Times New Roman for film titles, rankings heading, score numbers and navigation; retain existing sans-serif body font and current type sizes except a modest rankings heading emphasis.
 - Keep original film tile widths, poster dimensions, score boxes, three rating bars, synopsis, play/transcript and voting slider positions, card spacing and responsive layout.
 - Each film remains its own enclosed tile with a thin border and 10px radius. Keep original artwork unchanged. Keep rank orange, muted distinct award labels, solid orange bars and primary buttons; avoid decorative gradients, glows and artificial grain.
-- Use the existing logo at its original size, original five navigation items and underline for active page; no new visible navigation destinations.
+- Use the existing logo at its original size, four navigation items (Leaderboard, Awards, Listen, Contact) and underline for active page; no new visible navigation destinations.
 - All visual rules belong in assets/css/design-system.css and shared header rules in assets/css/site.css. Do not change JavaScript or database for a visual refresh.
 
 ## Guardrails
@@ -17,4 +17,6 @@ No homepage intro, duplicate latest-episode feature, extra page or layout change
 Regular awards are equal-sized poster-led tiles with direct episode links, no decorative emojis, and horizontal poster browsing for joint winners. Fixed It is a separate full-width, scrollable poster collection so every qualifying film stays visible and reachable without making regular awards uneven. Keep all live award rules unchanged.
 
 ## Secondary pages
-About Us, Listen, Contact and Awards use a shared `.inner-page` shell and `.inner-page-heading` with left-aligned serif titles, cream text, thin bronze divider, 900px max width and consistent tile padding and section spacing. Rules live in `assets/css/inner-pages.css`, scoped to these pages. Keep the existing content, player, contact actions and Awards 2-column grid with full-width Fixed It collection. Do not change the leaderboard.
+About & Contact, Listen and Awards use a shared `.inner-page` shell and `.inner-page-heading` with left-aligned serif titles, cream text, thin bronze divider, 900px max width and consistent tile padding and section spacing. Rules live in `assets/css/inner-pages.css`, scoped to these pages. Keep the existing content, player, contact actions and Awards 2-column grid with full-width Fixed It collection. Do not change the leaderboard.
+
+About Us and Contact are combined at `/pages/contact.html`. Keep the old About URL as a compatibility redirect; the main navigation and sitemap should not duplicate it. Podcast platform buttons remain on Listen.
