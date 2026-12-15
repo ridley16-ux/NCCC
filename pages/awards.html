@@ -17,6 +17,35 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-BHEJTM2PGH');</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0f0f0f;color:#fff;font-family:Arial,Helvetica,sans-serif}.awards-main{max-width:900px;margin:0 auto;padding:20px 16px 40px}.awards-intro{border:1px solid #584326;border-radius:18px;padding:24px;background:linear-gradient(145deg,#30251a,#191919);margin-bottom:24px}.awards-intro h1{margin:0 0 12px;color:#f5c56b;font-size:clamp(28px,5vw,42px)}.awards-intro p{line-height:1.6;margin:8px 0;color:#ddd}.awards-intro a,.award-winner{color:#f5c56b;text-decoration:underline;text-underline-offset:3px}.awards-intro a{font-weight:bold}.award-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.award-card{padding:18px;border:1px solid #3b3329;background:#1b1b1b;border-radius:14px;display:flex;flex-direction:column;gap:12px}.award-heading{font-size:19px;margin:0;color:#f5c56b}.award-card p{color:#ccc;line-height:1.5;margin:0}.award-winners{display:flex;flex-direction:column;gap:8px;margin-top:auto}.award-winner{font-weight:bold;line-height:1.45;padding-top:10px;border-top:1px solid #383838}.award-empty,#awards-status{color:#bbb;font-size:14px;line-height:1.5}a:focus-visible{outline:2px solid #f5c56b;outline-offset:4px}
+/* Poster-led awards; regular tiles share one height, Fixed It is a collection. */
+.award-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:16px;align-items:stretch}
+body .award-card{display:flex;flex-direction:column;min-width:0;padding:16px;gap:10px;background:var(--nccc-tile);border:1px solid var(--nccc-rule);border-radius:10px}
+body .award-card .award-heading{font-size:23px;line-height:1.15;margin:0;min-height:2.3em;display:flex;align-items:center}
+body .award-card .award-description{font-size:14px;line-height:1.5;margin:0;overflow-wrap:anywhere}
+body .award-card .award-winners{margin-top:auto;min-width:0;display:block}
+.award-gallery-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;color:var(--nccc-muted);font-size:12px}
+.award-gallery-buttons{display:flex;gap:5px;flex-shrink:0}
+.award-gallery-buttons button{background:var(--nccc-inset);color:var(--nccc-paper);border:1px solid var(--nccc-rule);border-radius:5px;font:24px/1 Arial,sans-serif;width:44px;height:44px;cursor:pointer}
+.award-gallery-buttons button:disabled{opacity:.38;cursor:default}
+.award-poster-gallery{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--nccc-rule) var(--nccc-inset);padding:4px 3px 8px;margin:0 -3px;align-items:start}
+.award-poster-link{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;scroll-snap-align:start;text-align:center;text-decoration:none;color:var(--nccc-paper)}
+.award-poster-frame{display:grid;place-items:center;aspect-ratio:2/3;width:100%;max-width:180px;background:var(--nccc-inset);border:1px solid var(--nccc-soft-rule);border-radius:4px;overflow:hidden}
+.award-poster{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.award-poster-fallback{font-size:13px;color:var(--nccc-muted);padding:10px}
+.award-film-title{font-family:var(--nccc-display);font-weight:700;font-size:17px;line-height:1.3;min-height:3.9em;overflow-wrap:anywhere}
+.award-episode-label{font-size:13px;font-weight:600;color:var(--nccc-orange)}
+.award-poster-link:hover .award-film-title,.award-poster-link:hover .award-episode-label{text-decoration:underline;text-underline-offset:3px}
+.award-poster-link:hover .award-poster-frame{border-color:var(--nccc-orange)}
+.award-gallery-empty{display:grid;place-items:center;min-height:calc(270px + 44px + 4.8em);text-align:center;color:var(--nccc-muted);padding:12px}
+.awards-collection{margin-top:22px}
+.awards-collection:empty{display:none}
+body .award-card--collection .award-heading{min-height:0;font-size:28px}
+.award-poster-gallery--collection{grid-auto-columns:clamp(130px,23%,180px);gap:16px;scroll-snap-type:x proximity}
+.award-card--collection .award-gallery-empty{min-height:110px}
+.award-card--collection .award-film-title{font-size:16px}
+@media(max-width:780px){.award-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.award-grid{grid-template-columns:minmax(0,1fr)}body .award-card .award-heading{min-height:0}.award-poster-frame{max-width:180px}.award-poster-gallery--collection{grid-auto-columns:clamp(130px,47%,180px)}}
+
 </style>
 <link rel="stylesheet" href="/assets/css/design-system.css?v=20261215-approved">
 </head>
@@ -24,12 +53,13 @@
 <div id="site-header"></div>
 <main class="awards-main">
 <section class="awards-intro">
-<h1>🏆 Film Awards</h1>
+<h1>Film Awards</h1>
 <p>Welcome to the No Context Cinema Club hall of fame (and shame). From Kev’s Pick and Listener Pick to our most underrated, overrated and divisive films, discover which alternative movie plots deserve the glory.</p>
 <p>Our awards use the same scores and voting rules as the <a href="/">Re-Write Rankings</a>, including released rewrites by Rob, Kev and Bhav. Listen to the winning films and rate them to help shape the results.</p>
 </section>
 <p id="awards-status" role="status" aria-live="polite">Loading live film awards…</p>
 <section id="awards-list" class="award-grid" aria-label="Current award winners"></section>
+<section id="awards-collection" class="awards-collection" aria-label="Fixed It collection"></section>
 <noscript><p>Enable JavaScript to see current winners. <a href="/">Return to the film leaderboard.</a></p></noscript>
 <p><a class="award-winner" href="/">Back to the leaderboard</a> · <a class="award-winner" href="/pages/listen.html">Listen to the podcast</a></p>
 </main>
@@ -44,6 +74,6 @@ for (const [id,path] of [["site-header","/assets/header.html"],["site-footer","/
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script type="module" src="/assets/js/leaderboard.js?v=20261215-tiles"></script>
+<script type="module" src="/assets/js/leaderboard.js?v=20261215-poster-awards"></script>
 </body>
 </html>

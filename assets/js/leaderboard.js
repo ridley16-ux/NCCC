@@ -2464,6 +2464,57 @@ function toggleFilmSearch() {
   }
 }
 
+// Dedicated awards presentation only. Award definitions and winner selectors are unchanged.
+function awardPosterLink(film) {
+  const title = getFilmDisplayTitle(film) || film.title || "Untitled";
+  const poster = getPosterForFilm(film);
+  return '<a class="award-poster-link" href="' + escapeHtml(getEpisodePageUrl(film.id)) + '">' +
+    '<span class="award-poster-frame">' +
+    (poster ? '<img class="award-poster" src="' + escapeHtml(poster) + '" alt="" loading="lazy" decoding="async">' : '<span class="award-poster-fallback">Poster unavailable</span>') +
+    '</span><span class="award-film-title">' + escapeHtml(title) + '</span>' +
+    '<span class="award-episode-label">Listen to episode <span aria-hidden="true">›</span></span></a>';
+}
+
+function awardPosterGallery(award, winners, available, collection = false) {
+  if (!winners.length) {
+    return '<div class="award-gallery-empty"><span class="award-empty">' +
+      (available ? "No qualifying winner yet" : "Live voting data temporarily unavailable") + '</span></div>';
+  }
+  const multiple = winners.length > 1;
+  const galleryId = "award-posters-" + award.key;
+  const count = winners.length + (collection ? (multiple ? " films" : " film") : (multiple ? " joint winners" : " winner"));
+  const controls = multiple ? '<div class="award-gallery-toolbar"><span>' + count + '</span><div class="award-gallery-buttons">' +
+    '<button type="button" data-award-scroll="-1" aria-controls="' + galleryId + '" aria-label="Previous ' + escapeHtml(award.label) + ' films">‹</button>' +
+    '<button type="button" data-award-scroll="1" aria-controls="' + galleryId + '" aria-label="Next ' + escapeHtml(award.label) + ' films">›</button></div></div>' :
+    '<div class="award-gallery-toolbar"><span>' + count + '</span></div>';
+  return controls + '<div id="' + galleryId + '" class="award-poster-gallery' + (collection ? ' award-poster-gallery--collection' : '') + '"' +
+    (multiple ? ' tabindex="0" role="region" aria-label="' + escapeHtml(award.label) + ' films"' : '') + '>' +
+    winners.map(awardPosterLink).join("") + '</div>';
+}
+
+function bindAwardGalleryControls(root) {
+  root.querySelectorAll("[data-award-scroll]").forEach(button => {
+    const gallery = document.getElementById(button.getAttribute("aria-controls"));
+    if (!gallery) return;
+    const step = () => {
+      const item = gallery.querySelector(".award-poster-link");
+      return item ? item.getBoundingClientRect().width + (parseFloat(getComputedStyle(gallery).columnGap) || 0) : gallery.clientWidth;
+    };
+    const update = () => {
+      button.disabled = Number(button.dataset.awardScroll) < 0
+        ? gallery.scrollLeft <= 2
+        : gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 2;
+    };
+    button.addEventListener("click", () => gallery.scrollBy({
+      left: Number(button.dataset.awardScroll) * step(),
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+    }));
+    gallery.addEventListener("scroll", update, {passive:true});
+    window.addEventListener("resize", update, {passive:true});
+    update();
+  });
+}
+
 async function loadDedicatedAwards() {
   const status = document.getElementById("awards-status");
   const list = document.getElementById("awards-list");
@@ -2489,13 +2540,19 @@ async function loadDedicatedAwards() {
     const items = getVisibleAwards(released, context).map(award => {
       const available = (liveScores || hostOnly.has(award.key)) && (award.key !== "most-divisive" || voteDetails);
       const winners = available ? award.getWinners(released, context) : [];
-      const links = winners.map(film => '<a class="award-winner" href="' + escapeHtml(getEpisodePageUrl(film.id)) + '">' +
-        escapeHtml(getFilmDisplayTitle(film) || film.title || "Untitled") + '</a>').join("");
-      return '<article class="award-card"><h2 class="award-heading"><span aria-hidden="true">' + award.emoji + '</span> ' +
-        escapeHtml(award.label) + '</h2><p>' + escapeHtml(award.description) + '</p><div class="award-winners">' +
-        (links || '<span class="award-empty">' + (available ? "No qualifying winner yet" : "Live voting data temporarily unavailable") + '</span>') + '</div></article>';
+      const collection = award.key === "fixed-it";
+      return {
+        collection,
+        html: '<article class="award-card' + (collection ? ' award-card--collection' : '') + '" data-award="' + escapeHtml(award.key) + '">' +
+          '<h2 class="award-heading">' + escapeHtml(award.label) + '</h2><p class="award-description">' + escapeHtml(award.description) + '</p>' +
+          '<div class="award-winners">' + awardPosterGallery(award, winners, available, collection) + '</div></article>'
+      };
     });
-    list.innerHTML = items.join("");
+    list.innerHTML = items.filter(item => !item.collection).map(item => item.html).join("");
+    const collectionRoot = document.getElementById("awards-collection");
+    collectionRoot.innerHTML = items.filter(item => item.collection).map(item => item.html).join("");
+    bindAwardGalleryControls(list);
+    bindAwardGalleryControls(collectionRoot);
     const updated = getAwardsUpdatedAt(released, context);
     status.textContent = liveScores && voteDetails
       ? "Live awards · " + released.length + " released rewrites" + (updated ? " · Last vote update: " + updated.toLocaleString("en-GB", {dateStyle:"medium", timeStyle:"short"}) : "")
