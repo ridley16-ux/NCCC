@@ -9,7 +9,9 @@ const generate=function generate(records, transcriptNames, now) {
  const base="https://nocontextcinemaclub.com", brand="No Context Cinema Club", files={}, routes={}, urls=["/","/pages/listen.html","/pages/contact.html","/pages/awards.html","/films/"];
  const esc=x=>String(x??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
  const slug=x=>String(x??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
- const owner=x=>x.entry.path.includes("/kevs/")?"Kev":x.entry.path.includes("/bhavs/")?"Bhav":x.entry.path.includes("/robs/")?"Rob":"Real";
+ const owner=x=>x.entry.path.includes("/kevs/")?"Kev":x.entry.path.includes("/bhavs/")?"Bav":x.entry.path.includes("/robs/")?"Rob":"Real";
+ // The guest’s display name changed; preserve the established canonical route.
+ const versionSlug=x=>x.entry.path.includes("/bhavs/")?"bhav":slug(owner(x));
  const safeUrl=x=>typeof x==="string"&&(/^(https:\/\/|\/(?!\/))/.test(x))?x:"";
  const date=x=>{const v=x.film.podcasted_at||x.film.podcastedAt||x.film.podcastDate;if(!v)return null;const p=Date.parse(v);if(!Number.isFinite(p))throw Error("Invalid publish date for "+x.film.id);return p;};
  const valid=records.filter(x=>x.entry.active===true&&!x.film.placeholder&&(date(x)===null||date(x)<=now));
@@ -41,7 +43,7 @@ const generate=function generate(records, transcriptNames, now) {
  for(const g of mapped){
    const other=mapped.filter(x=>x!==g).sort((a,b)=>Math.abs(mapped.indexOf(a)-mapped.indexOf(g))-Math.abs(mapped.indexOf(b)-mapped.indexOf(g))).slice(0,4);
    const related=`<section><h2>More movie rewrites</h2><ul>${other.map(x=>`<li>${link(x.url,x.name+" reimagined")}</li>`).join("")}</ul></section>`;
-   const cards=g.rewrites.map(x=>{const w=owner(x);const f=x.film;const u=g.url+slug(w)+"s-version/";routes[f.id]=u;
+   const cards=g.rewrites.map(x=>{const w=owner(x);const f=x.film;const u=g.url+versionSlug(x)+"s-version/";routes[f.id]=u;
     return `<article class="film-panel">${cover(f)}<div><h2>${esc(w)}’s version</h2><p>${description(f)}</p><p>${link(u,`Read ${w}’s alternative plot and episode details`)}</p><p>${link(old(f),"Listen to the episode and see scores")}</p></div></article>`;
    }).join("");
    if(g.real)routes[g.real.film.id]=g.url;
@@ -54,7 +56,7 @@ const generate=function generate(records, transcriptNames, now) {
     const transcript=transcriptNames.includes(candidate)?candidate:null;
     const published=f.podcasted_at||f.podcastDate;
     const schema={"@type":"PodcastEpisode","@id":base+u+"#episode",name:`${g.name} reimagined – ${w}’s version`,description:f.summary,url:base+u,image:imageFor(f),partOfSeries:{"@type":"PodcastSeries","@id":base+"/#podcast",name:brand,url:base+"/"},...(published?{datePublished:published}:{})};
-    const others=g.rewrites.filter(y=>y!==x).map(y=>`<li>${link(g.url+slug(owner(y))+"s-version/",owner(y)+"’s version")}</li>`).join("");
+    const others=g.rewrites.filter(y=>y!==x).map(y=>`<li>${link(g.url+versionSlug(y)+"s-version/",owner(y)+"’s version")}</li>`).join("");
     const body=`<p class="crumb">${link("/films/","All films")} / ${link(g.url,g.name)}</p><h1>${esc(g.name)} – ${esc(w)}’s alternative movie plot</h1><article class="film-panel">${cover(f)}<div><h2>The rewrite</h2><p>${description(f)}</p>${published?`<p>Episode date: ${esc(String(published).slice(0,10))}</p>`:""}<p><a class="primary-link" href="${esc(old(f))}" data-event="episode_listen_click">Listen to this episode and see scores</a></p><p>${link("/","Vote on the leaderboard")}</p></div></article>${share}${transcript?"<!-- TRANSCRIPT -->":""}<section><h2>Compare versions</h2><ul><li>${link(g.url,"Original film and all rewrites")}</li>${others}</ul></section>${related}`;
     write(u,title,f.summary,body,imageFor(f),schema,transcript);
    }

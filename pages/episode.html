@@ -37,7 +37,7 @@
         const ownerFromId = /^bhav-/i.test(id) ? "bhav" : /^kev-/i.test(id)
           ? "kev"
           : (/^rob-/i.test(id) ? "rob" : "real");
-        const ownerSuffix = ownerFromId === "bhav" ? " [Bhav’s Version]" : ownerFromId === "kev"
+        const ownerSuffix = ownerFromId === "bhav" ? " [Bav’s Version]" : ownerFromId === "kev"
           ? " [Kev’s Version]"
           : (ownerFromId === "rob" ? " [Rob’s Version]" : "");
         const displayTitle = `${titleFromId}${ownerSuffix}`;
@@ -412,7 +412,7 @@ import {
   isRewrittenFilm,
   isEligibleForKevPick,
   loadFilmsData
-} from "/assets/js/films-data.js?v=20261215-performance";
+} from "/assets/js/films-data.js?v=20261219-bav";
 
 const BUZZSPROUT_HOST = "www.buzzsprout.com";
 const SUPABASE_URL = "https://johklrouorflqfmzpiaw.supabase.co";
