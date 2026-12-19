@@ -4,12 +4,12 @@ const REWRITTEN_OWNER = "rewritten";
 const OWNER_VERSION_SUFFIX = {
   rob: "[Rob’s Version]",
   kev: "[Kev’s Version]",
-  bhav: "[Bhav’s Version]"
+  bhav: "[Bav’s Version]"
 };
 const OWNER_TAG = {
   rob: "Rob’s Film",
   kev: "Kev’s Film",
-  bhav: "Bhav’s Film",
+  bhav: "Bav’s Film",
   real: "Real Film",
   rewritten: "Rewritten Film"
 };
@@ -120,7 +120,7 @@ function hasKevVersionSuffix(title) {
 
 function hasOwnerVersionSuffix(title, owner) {
   if (owner === "kev") return hasKevVersionSuffix(title);
-  if (owner === "bhav") return /\[(bhav['’]s version)\]\s*$/i.test(String(title || "").trim());
+  if (owner === "bhav") return /\[((?:bhav|bav)['’]s version)\]\s*$/i.test(String(title || "").trim());
   if (owner === "rob") return /\[(rob['’]s version)\]\s*$/i.test(String(title || "").trim());
   return false;
 }
@@ -131,7 +131,7 @@ export function getFilmDisplayTitle(film) {
   const owner = getFilmOwner(film);
   const suffix = OWNER_VERSION_SUFFIX[owner];
   if (!suffix) return baseTitle;
-  if (hasOwnerVersionSuffix(baseTitle, owner)) return baseTitle;
+  if (hasOwnerVersionSuffix(baseTitle, owner)) return owner === "bhav" ? baseTitle.replace(/\[(?:bhav|bav)['’]s version\]\s*$/i, suffix) : baseTitle;
   return `${baseTitle} ${suffix}`;
 }
 
@@ -139,7 +139,7 @@ export function getFilmRosetteMeta(film) {
   const owner = String(getFilmOwner(film) || "").toLowerCase();
   if (owner === "rob") return { label: "Rob’s Film", className: "rob" };
   if (owner === "kev") return { label: "Kev’s Film", className: "kev" };
-  if (owner === "bhav") return { label: "Bhav’s Film", className: "bhav" };
+  if (owner === "bhav") return { label: "Bav’s Film", className: "bhav" };
   return { label: "Real Film", className: "real" };
 }
 
@@ -183,7 +183,7 @@ export function normalizeFilmMetadata(film, sourcePath = "") {
   const existingTags = getFilmTags(normalizedFilm)
     .map((tag) => String(tag || "").trim())
     .filter(Boolean)
-    .filter((tag) => !["robs film", "rob's film", "rob’s film", "kevs film", "kev's film", "kev’s film", "bhavs film", "bhav's film", "bhav’s film", "real film"].includes(tag.toLowerCase()));
+    .filter((tag) => !["robs film", "rob's film", "rob’s film", "kevs film", "kev's film", "kev’s film", "bhavs film", "bhav's film", "bhav’s film", "bavs film", "bav's film", "bav’s film", "real film"].includes(tag.toLowerCase()));
 
   const ownerTag = OWNER_TAG[owner] || OWNER_TAG[normalizedFilm.category];
   normalizedFilm.tags = ownerTag ? [ownerTag, ...existingTags] : existingTags;

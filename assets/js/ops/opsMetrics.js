@@ -10,7 +10,7 @@ export function showdown(rob,bhav) {
   if (![rob,bhav].every(x => Number.isInteger(x) && x >= 0)) throw new Error("Invalid showdown totals");
   const total = rob+bhav, lead = Math.abs(rob-bhav);
   const robPct=total ? Math.round(100*rob/total) : null;
-  return {rob,bhav,total,lead,robPct,bhavPct:total?100-robPct:null,leader:rob>bhav?"Rob":bhav>rob?"Bhav":null};
+  return {rob,bhav,total,lead,robPct,bhavPct:total?100-robPct:null,leader:rob>bhav?"Rob":bhav>rob?"Bav":null};
 }
 export function engagement(rows) {
   const total=rows.reduce((s,r)=>s+count(r.voters),0);

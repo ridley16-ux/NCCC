@@ -1,5 +1,5 @@
-import {loadFilmsData} from "/assets/js/films-data.js";
-import {num,count,ratio,showdown,engagement,ratingCounts,rawScore,dayKey,shiftDay,saturday,rangeStats,lastFullWeek,mergeFilmRows} from "./opsMetrics.js?v=20261215-2";
+import {loadFilmsData} from "/assets/js/films-data.js?v=20261219-bav";
+import {num,count,ratio,showdown,engagement,ratingCounts,rawScore,dayKey,shiftDay,saturday,rangeStats,lastFullWeek,mergeFilmRows} from "./opsMetrics.js?v=20261219-bav";
 
 const dbUrl = "https://johklrouorflqfmzpiaw.supabase.co";
 const anonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvaGtscm91b3JmbHFmbXpwaWF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk5NzgzNDQsImV4cCI6MjA4NTU1NDM0NH0.28kgIYh_BW-Ok2EHtxvm0NZM4e_0k2HzSFN0bkj9NPw";
@@ -13,7 +13,7 @@ const dateFormat=new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",ye
 const relFormat=new Intl.RelativeTimeFormat("en-GB",{numeric:"auto"});
 const dLabel=x=>x&&Number.isFinite(Date.parse(x))?dateFormat.format(new Date(x)):"—";
 function relative(x){if(!x||!Number.isFinite(Date.parse(x)))return "—";const m=Math.round((Date.parse(x)-Date.now())/60000);return Math.abs(m)<60?relFormat.format(m,"minute"):Math.abs(m)<1440?relFormat.format(Math.round(m/60),"hour"):relFormat.format(Math.round(m/1440),"day");}
-const writer=x=>({rob:"Rob",kev:"Kev",bhav:"Bhav",other:"Other / legacy"}[x]||"Other");
+const writer=x=>({rob:"Rob",kev:"Kev",bhav:"Bav",other:"Other / legacy"}[x]||"Other");
 const fName=f=>f?f.title+(f.owner!=="other"?" · "+writer(f.owner):""):"—";
 const state={totals:null,daily:null,films:null,filmMeta:null,engagement:null,range:30,chart:null,showdown:null,refreshing:false,showdownRequest:0,expanded:new Set()};
 const safeStorage=(method,key,val)=>{try{return window.sessionStorage[method](key,val)}catch{return null}};
@@ -36,7 +36,7 @@ function renderShowdown(data){
  el("ops-rob-share").textContent=s.robPct===null?"—":s.robPct+"%";
  el("ops-bhav-share").textContent=s.bhavPct===null?"—":s.bhavPct+"%";
  el("ops-rob-bar").style.width=(s.robPct??0)+"%";el("ops-bhav-bar").style.width=(s.bhavPct??0)+"%";
- el("ops-split-track").setAttribute("aria-label",s.total?`Rob ${s.robPct}%, Bhav ${s.bhavPct}%`:"No head-to-head votes yet");
+ el("ops-split-track").setAttribute("aria-label",s.total?`Rob ${s.robPct}%, Bav ${s.bhavPct}%`:"No head-to-head votes yet");
  el("ops-showdown-verdict").textContent=s.total===0?"No showdown ballots yet":s.leader?`${s.leader} leads by ${s.lead} ${s.lead===1?"vote":"votes"} · ${fmt(s.total)} total ballots`:`Tied · ${fmt(s.total)} total ballots`;
  el("ops-showdown-result").hidden=false;el("ops-showdown-access").hidden=true;el("ops-lock-showdown").hidden=!accessCode;
  setStatus("ops-showdown-state","");

@@ -8,7 +8,7 @@ import {
   isRewrittenFilm,
   isEligibleForKevPick,
   loadFilmsData
-} from "/assets/js/films-data.js?v=20261215-performance";
+} from "/assets/js/films-data.js?v=20261219-bav";
 
 const BASE_URL = "https://nocontextcinemaclub.com/";
 const awardsPage = document.body.dataset.page === "awards";
@@ -2974,7 +2974,7 @@ function initAmericanPsychoShowdown() {
     document.getElementById("showdown-match").hidden = true;
     document.getElementById("showdown-prompt").hidden = true;
     document.getElementById("showdown-done").hidden = false;
-    document.getElementById("showdown-confirmation").textContent = "Vote counted for " + (winner === "rob" ? "Rob!" : "Bhav!");
+    document.getElementById("showdown-confirmation").textContent = "Vote counted for " + (winner === "rob" ? "Rob!" : "Bav!");
     document.getElementById("showdown-quip").textContent = winner === "rob"
       ? "Excellent choice! Kev is going to absolutely hate that."
       : "Rob isn’t angry, just deeply disappointed in you.";

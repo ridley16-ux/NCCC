@@ -9,7 +9,7 @@ The hidden internal dashboard is at `/pages/ops/<token>/raw-scores.html`. It rea
 - `public.ops_vote_totals`
 - `public.ops_votes_by_day_30` (daily zero-filled rows; UTC)
 - Existing manifest/catalogue loader, used for released rewrites, ownership and host scores.
-- `ops_showdown_summary` Edge Function (private, read-only Rob/Bhav American Psycho counts).
+- `ops_showdown_summary` Edge Function (private, read-only Rob/Bav American Psycho counts).
 
 The dashboard keeps showdown votes separate from film ratings, only compares complete weeks, displays no listener average for unrated films, and marks samples below three ratings. Daily raw totals are approximate because the daily SQL averages are rounded; all-time raw totals use the exact rating counts when available. Tracked voters are visitor/device IDs, not proven individuals.
 
