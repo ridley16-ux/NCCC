@@ -16,9 +16,8 @@ function relative(x){if(!x||!Number.isFinite(Date.parse(x)))return "—";const m
 const writer=x=>({rob:"Rob",kev:"Kev",bhav:"Bav",other:"Other / legacy"}[x]||"Other");
 const fName=f=>f?f.title+(f.owner!=="other"?" · "+writer(f.owner):""):"—";
 const state={totals:null,daily:null,films:null,filmMeta:null,engagement:null,range:30,chart:null,showdown:null,refreshing:false,showdownRequest:0,expanded:new Set()};
-const safeStorage=(method,key,val)=>{try{return window.sessionStorage[method](key,val)}catch{return null}};
-const accessKey="nccc_ops_showdown_access_v1";
-let accessCode=safeStorage("getItem",accessKey)||"";
+// Forget any code stored by the previous version of Ops.
+try { window.sessionStorage.removeItem("nccc_ops_showdown_access_v1"); } catch {}
 const setStatus=(id,message,isError=false)=>{const node=el(id);node.textContent=message;node.className=isError?"ops-error":"ops-muted";node.hidden=!message};
 const kpi=(label,value,note="")=>`<div class="ops-kpi-item"><span class="ops-kpi-label">${esc(label)}</span><strong class="ops-kpi-value">${esc(value)}</strong>${note?`<span class="ops-kpi-note">${esc(note)}</span>`:""}</div>`;
 const insight=(label,value,detail)=>`<div class="ops-insight"><p class="ops-eyebrow">${esc(label)}</p><strong>${esc(value)}</strong><p>${esc(detail)}</p></div>`;
@@ -38,33 +37,29 @@ function renderShowdown(data){
  el("ops-rob-bar").style.width=(s.robPct??0)+"%";el("ops-bhav-bar").style.width=(s.bhavPct??0)+"%";
  el("ops-split-track").setAttribute("aria-label",s.total?`Rob ${s.robPct}%, Bav ${s.bhavPct}%`:"No head-to-head votes yet");
  el("ops-showdown-verdict").textContent=s.total===0?"No showdown ballots yet":s.leader?`${s.leader} leads by ${s.lead} ${s.lead===1?"vote":"votes"} · ${fmt(s.total)} total ballots`:`Tied · ${fmt(s.total)} total ballots`;
- el("ops-showdown-result").hidden=false;el("ops-showdown-access").hidden=true;el("ops-lock-showdown").hidden=!accessCode;
+ el("ops-showdown-result").hidden=false;
  setStatus("ops-showdown-state","");
 }
-function hideShowdown(message,showAccess=true){
- state.showdown=null;el("ops-showdown-result").hidden=true;el("ops-showdown-access").hidden=!showAccess;el("ops-lock-showdown").hidden=true;setStatus("ops-showdown-state",message);
+function hideShowdown(message){
+ state.showdown=null;el("ops-showdown-result").hidden=true;setStatus("ops-showdown-state",message,true);
 }
 async function edgeRequest(name,body){
  const r=await fetch(dbUrl+"/functions/v1/"+name,{method:"POST",headers:{"Content-Type":"application/json",apikey:anonKey,Authorization:"Bearer "+anonKey},body:JSON.stringify(body),cache:"no-store"});
  const data=await r.json().catch(()=>({}));
  if(!r.ok){const err=Error("Score unavailable");err.status=r.status;throw err}return data;
 }
-async function refreshShowdown({code=accessCode}={}){
+async function refreshShowdown(){
  const ticket=++state.showdownRequest;
- if(code){
-   setStatus("ops-showdown-state","Checking live head-to-head votes…");
-   try {
-     const data=await edgeRequest("ops_showdown_summary",{code});
-     if(ticket!==state.showdownRequest)return;
-     accessCode=code;safeStorage("setItem",accessKey,code);el("ops-access-code").value="";renderShowdown(data);return;
-   } catch(error) {
-     if(ticket!==state.showdownRequest)return;
-     if(error.status===403||error.status===401){accessCode="";safeStorage("removeItem",accessKey);hideShowdown("Access code not recognised. Try again.");}
-     else hideShowdown("Could not refresh the showdown score. Try again.");
-     return;
-   }
+ setStatus("ops-showdown-state","Checking live head-to-head votes…");
+ try {
+   const data=await edgeRequest("ops_showdown_summary",{});
+   if(ticket!==state.showdownRequest)return;
+   renderShowdown(data);
+ } catch {
+   if(ticket!==state.showdownRequest)return;
+   hideShowdown("Could not refresh the showdown score. Try again.");
+   throw Error("Showdown score unavailable");
  }
- if(ticket===state.showdownRequest)hideShowdown("Enter your private Ops code to reveal the live showdown.");
 }
 function renderRatingComparison(){
  const box=el("ops-rating-comparison");
@@ -194,12 +189,10 @@ async function refreshAll(){
  if(outcomes[3].status==="rejected")state.engagement=null;
  try{renderTotals();renderInsights();renderTrend();renderWeekly();renderTimeline();renderEngagement();renderFilms();renderRatingComparison();
  el("ops-refreshed-at").textContent=new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
- el("ops-refresh-status").textContent=outcomes.slice(0,4).some(r=>r.status==="rejected")?"Some sources failed; see dashboard messages.":"Dashboard refreshed.";
+ el("ops-refresh-status").textContent=outcomes.some(r=>r.status==="rejected")?"Some sources failed; see dashboard messages.":"Dashboard refreshed.";
  }finally{state.refreshing=false;el("ops-refresh").disabled=false;el("ops-refresh").textContent="Refresh data";}
 }
 el("ops-refresh").addEventListener("click",refreshAll);
-el("ops-access-form").addEventListener("submit",async e=>{e.preventDefault();el("ops-unlock").disabled=true;try{await refreshShowdown({code:el("ops-access-code").value.trim()})}finally{el("ops-unlock").disabled=false}});
-el("ops-lock-showdown").addEventListener("click",()=>{++state.showdownRequest;accessCode="";safeStorage("removeItem",accessKey);hideShowdown("Score locked. Enter your private Ops code to show it again.")});
 for(const days of [7,30])el("ops-trend-"+days).addEventListener("click",()=>{state.range=days;for(const n of [7,30])el("ops-trend-"+n).setAttribute("aria-pressed",String(n===days));renderTrend()});
 for(const id of ["ops-date-from","ops-date-to","ops-group-by"])el(id).addEventListener("change",renderTimeline);
 for(const id of ["ops-film-search","ops-writer","ops-film-sort"])el(id).addEventListener(id==="ops-film-search"?"input":"change",renderFilms);

@@ -9,15 +9,13 @@ The hidden internal dashboard is at `/pages/ops/<token>/raw-scores.html`. It rea
 - `public.ops_vote_totals`
 - `public.ops_votes_by_day_30` (daily zero-filled rows; UTC)
 - Existing manifest/catalogue loader, used for released rewrites, ownership and host scores.
-- `ops_showdown_summary` Edge Function (private, read-only Rob/Bav American Psycho counts).
+- `ops_showdown_summary` Edge Function (read-only Rob/Bav American Psycho counts).
 
 The dashboard keeps showdown votes separate from film ratings, only compares complete weeks, displays no listener average for unrated films, and marks samples below three ratings. Daily raw totals are approximate because the daily SQL averages are rounded; all-time raw totals use the exact rating counts when available. Tracked voters are visitor/device IDs, not proven individuals.
 
-## Private showdown access
+## Showdown access
 
-The public `cast_showdown_vote` function is unchanged and still requires a vote before revealing results. The Ops score uses a **separate read-only** Edge Function. It requires the normal project anon JWT plus a privately issued, high-entropy code transmitted in the POST body over HTTPS. The recipient enters the code once per tab session; the Lock score button forgets it. The server checks a SHA-256 digest before querying the aggregate counts, and replies with no voter IDs, no raw rows, and no caching. Never place the plaintext code in the repository, website URL, or public-facing JavaScript.
-
-To rotate the code, generate a fresh cryptographically random 18-byte base64url string prefixed by `NCCC-`, calculate its SHA-256 hex digest, replace `ACCESS_DIGEST` in `supabase/functions/ops_showdown_summary/index.ts`, deploy the function with JWT verification enabled and privately issue the new code. Do not change `cast_showdown_vote`.
+The Ops dashboard loads the score automatically, without a code or casting a vote. The separate `ops_showdown_summary` Edge Function retains project anon JWT verification and returns only aggregate counts for the American Psycho poll; no raw rows, voter IDs, or writes. The normal public `cast_showdown_vote` flow stays unchanged and the public interface continues to hide totals until a visitor votes. The project anon JWT is public, however, so anyone who discovers the Ops endpoint can read the aggregate tally without voting. An unlisted URL is not authentication.
 
 ## Supabase setup for existing aggregate views
 
@@ -25,7 +23,7 @@ Run the existing SQL view files in `ops/sql/` if the corresponding views are mis
 
 ## Security notes
 
-- The original aggregate dashboard path is obscurity-only, not full access control. The showdown score itself has a server-validated code; the regular aggregate rating views retain the existing access model.
+- The aggregate dashboard path is obscurity-only, not full access control. Its aggregate views and showdown tally are readable by callers with the public project anon JWT.
 - Keep raw `film_votes` protected by RLS and raw `showdown_votes` protected by RLS and grants. Do not grant raw-row SELECT to public roles. Never expose a service-role key to clients.
 - No public navigation, sitemap or robots references to Ops.
 - Do not count showdown ballots in film rating totals.
