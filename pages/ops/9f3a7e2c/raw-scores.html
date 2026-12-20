@@ -7,7 +7,7 @@
   <meta name="description" content="Internal vote health metrics.">
   <title>NCCC Internal Ops</title>
   <link rel="stylesheet" href="/assets/css/site.css">
-  <link rel="stylesheet" href="/assets/css/ops.css?v=20261215-2">
+  <link rel="stylesheet" href="/assets/css/ops.css?v=20261220-no-code">
 </head>
 <body class="ops-page">
   <!-- Internal path: do not add public navigation or sitemap entries. -->
@@ -40,14 +40,6 @@
         <p class="ops-showdown-verdict" id="ops-showdown-verdict"></p>
       </div>
       <p id="ops-showdown-state" class="ops-muted" role="status">Loading head-to-head votes…</p>
-      <div id="ops-showdown-access" hidden>
-        <form class="ops-access-form" id="ops-access-form">
-          <label for="ops-access-code">Private Ops access code</label>
-          <div class="ops-access-row"><input type="password" id="ops-access-code" autocomplete="off" maxlength="128" required><button class="ops-btn ops-btn-primary" type="submit" id="ops-unlock">Unlock</button></div>
-          <p class="ops-subtle">Enter once per tab session. This does not cast a vote.</p>
-        </form>
-      </div>
-      <button type="button" class="ops-btn" id="ops-lock-showdown" hidden>Lock score</button>
       <div id="ops-rating-comparison" class="ops-match-ratings" hidden></div>
       <p class="ops-subtle">Showdown ballots and film ratings are separate, and aren't added together.</p>
     </section>
@@ -103,6 +95,6 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="/assets/js/ops/rawScores.js?v=20261219-bav" type="module"></script>
+  <script src="/assets/js/ops/rawScores.js?v=20261220-no-code" type="module"></script>
 </body>
 </html>
