@@ -1,0 +1,18 @@
+{
+  "id": "rob-dead-mans-shoes",
+  "rob": true,
+  "title": "Dead Man's Shoes",
+  "starring": "Megan Fox",
+  "poster": "/assets/img/posters/robs/dead-mans-shoes.webp",
+  "coherence": 9,
+  "entertainment": 8,
+  "originality": 8,
+  "podcastDate": "2026-12-22",
+  "podcasted_at": "2026-12-22T07:00:00+00:00",
+  "summary": "In a society where killing someone means inheriting their place in the world, warehouse worker Anna just wants to be left alone. A chance meeting with a stranger named Evelyn lands her in a life she never wanted, with its wealth, debts and enemies all included.",
+  "link": "https://www.buzzsprout.com/2591128/episodes/20309347-dead-man-s-shoes-reimagined-they-re-not-going-back-for-coffee-when-parmesans-on-offer-are-they-ep-46",
+  "linkType": "podcast",
+  "buzzsproutScriptSrc": "https://www.buzzsprout.com/2591128/episodes/20309347-dead-man-s-shoes-reimagined-they-re-not-going-back-for-coffee-when-parmesans-on-offer-are-they-ep-46.js?container_id=buzzsprout-player-20309347&player=small",
+  "owner": "rob",
+  "transcriptId": "dead-mans-shoes"
+}
