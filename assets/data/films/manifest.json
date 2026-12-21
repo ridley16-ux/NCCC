@@ -366,5 +366,15 @@
       "path": "/assets/data/films/real/american-psycho.json",
       "active": true
     }
+    ,
+    {
+      "path": "/assets/data/films/robs/dead-mans-shoes.json",
+      "active": true
+    }
+    ,
+    {
+      "path": "/assets/data/films/real/dead-mans-shoes.json",
+      "active": true
+    }
   ]
 }
