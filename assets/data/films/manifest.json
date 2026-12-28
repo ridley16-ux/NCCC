@@ -376,5 +376,15 @@
       "path": "/assets/data/films/real/dead-mans-shoes.json",
       "active": true
     }
+    ,
+    {
+      "path": "/assets/data/films/robs/jarhead.json",
+      "active": true
+    }
+    ,
+    {
+      "path": "/assets/data/films/real/jarhead.json",
+      "active": true
+    }
   ]
 }
